@@ -1,14 +1,23 @@
 # Human Readable Archive (hra)
 
-A file that contains directory information, file contents, and meta-data.
+A hra file contains directory information, file contents, and meta-data.
+It is meant to be simialr to to TAR files but with the file meta data human readable.
 
-Example:
+My motivation for designing this is to have:
+- a text editable archive to avoid unnecessary packing to build
+- understandable diffs when using version control
+- have comments explaining parts of the file contents
+
+This file format is currently only in the design phase but someday I plan on writing a pack and unpack program in C.
+
+Here's an example of the format with varius file types and comments:
 ```hra
 Human Readable
 Archive
 0.1
 meta= comment# redefine~ escape\ assignment= continuation\ opener" closer" encoding$ format@ trailing_ standard=hfs+
-# The first two lines are more expressive than they seem. They define the type of whitspace character and newline string used in the rest of the file.
+# The first two lines are more expressive than they seem;
+# they define the type of whitspace character and newline string used in the rest of the file.
 # The third line holds the file format version.
 # The forth line defines the:
 # - optional meta operator is assigned to `=`
@@ -38,32 +47,6 @@ NOPQRSTUVWXYZ
 abcdefghijklm
 nopqrstuvwxyz
 
-# A file with spaces in the path.
-# The attributes for the `text` directory are assumed from its ancestors' since it is not explicitly stated.
-# If there are no ancestor directories to reference, the attributes are assumed from its decendants'.
-= "/texts/Psalm 13 KJV.txt" perm=rw-r--r-- user=bob group=bob
-13 How long wilt thou forget me, O Lord? for ever? how long wilt thou hide thy face from me?
-
-2 How long shall I take counsel in my soul, having sorrow in my heart daily? how long shall mine enemy be exalted over me?
-
-3 Consider and hear me, O Lord my God: lighten mine eyes, lest I sleep the sleep of death;
-
-4 Lest mine enemy say, I have prevailed against him; and those that trouble me rejoice when I am moved.
-
-5 But I have trusted in thy mercy; my heart shall rejoice in thy salvation.
-
-13 How long wilt thou forget me, O Lord? for ever? how long wilt thou hide thy face from me?
-
-2 How long shall I take counsel in my soul, having sorrow in my heart daily? how long shall mine enemy be exalted over me?
-
-3 Consider and hear me, O Lord my God: lighten mine eyes, lest I sleep the sleep of death;
-
-4 Lest mine enemy say, I have prevailed against him; and those that trouble me rejoice when I am moved.
-
-5 But I have trusted in thy mercy; my heart shall rejoice in thy salvation.
-
-6 I will sing unto the Lord, because he hath dealt bountifully with me.
-
 # A trailing `/` is required to specify a directory
 = /texts/shakespere/
 
@@ -92,6 +75,32 @@ while true; do
         *) echo "Invalid choice. Please select 1-3.";;
     esac
 done
+
+# A file with spaces in the path.
+# The attributes for the `text` directory are assumed from its ancestors' since it is not explicitly stated.
+# If there are no ancestor directories to reference, the attributes are assumed from its decendants'.
+= "/texts/Psalm 13 KJV.txt" perm=rw-r--r-- user=bob group=bob
+13 How long wilt thou forget me, O Lord? for ever? how long wilt thou hide thy face from me?
+
+2 How long shall I take counsel in my soul, having sorrow in my heart daily? how long shall mine enemy be exalted over me?
+
+3 Consider and hear me, O Lord my God: lighten mine eyes, lest I sleep the sleep of death;
+
+4 Lest mine enemy say, I have prevailed against him; and those that trouble me rejoice when I am moved.
+
+5 But I have trusted in thy mercy; my heart shall rejoice in thy salvation.
+
+13 How long wilt thou forget me, O Lord? for ever? how long wilt thou hide thy face from me?
+
+2 How long shall I take counsel in my soul, having sorrow in my heart daily? how long shall mine enemy be exalted over me?
+
+3 Consider and hear me, O Lord my God: lighten mine eyes, lest I sleep the sleep of death;
+
+4 Lest mine enemy say, I have prevailed against him; and those that trouble me rejoice when I am moved.
+
+5 But I have trusted in thy mercy; my heart shall rejoice in thy salvation.
+
+6 I will sing unto the Lord, because he hath dealt bountifully with me.
 
 # Symlink
 = /link.txt target=/abc.txt perm=rwxrwxrwx user=root group=wheel
@@ -390,10 +399,12 @@ Default Values:
    - Binary files (determined by encoders): 0 trailing newlines
    - The default can be overridden by explicit trailing operator
 
-Trailing newlines do not follow the attribute inheritance chain since inheritance could cause unexpected content modifications. Additionally, different files in the same directory often need different trailing newlines based on their content and purpose, making inheritance impractical and potentially harmful to file integrity.
+Trailing newlines do not follow the attribute inheritance chain since inheritance could cause unexpected content modifications.
+Additionally, different files in the same directory often need different trailing newlines based on their content and purpose, making inheritance impractical and potentially harmful to file integrity.
 
-Directories, being containers rather than content, cannot have trailing newlines. The trailing operator is invalid when used in directory definitions and any attempt to specify trailing newlines for a directory will result in a parse error. This restriction maintains the clear distinction between file content handling and directory structure.
-
+Directories, being containers rather than content, cannot have trailing newlines.
+The trailing operator is invalid when used in directory definitions and any attempt to specify trailing newlines for a directory will result in a parse error.
+This restriction maintains the clear distinction between file content handling and directory structure.
 
 Examples
 ```hara
@@ -503,23 +514,30 @@ Valid bracketed paths:
 
 ## Format Version
 
-The file format employs a two-number versioning scheme (MAJOR.MINOR) to clearly
+The file format employs a two-number versioning scheme `<MAJOR>.<MINOR>` to clearly
 communicate compatibility and feature changes to both developers and software.
+
 The MAJOR number increments when structural changes make the format
 incompatible with previous versions—allowing software to quickly determine if
-it can process the file.  The MINOR number increments when new features are
-added while maintaining backward compatibility; this enables older software to
-still read newer files, even if it cannot utilize all features.  This approach
-helps developers quickly understand how different versions relate to each other
+it can process the file.
+
+The MINOR number increments when new features are added while maintaining 
+backward compatibility; this enables older software to still read newer files, 
+even if it cannot utilize all features.
+
+This approach helps developers quickly understand how different versions relate to each other
 and gives software clear rules for handling files of different versions.
 
 ## Directory Context
 
-Directory context is a feature that allows for more concise file and directory definitions when working with deeply nested paths. It uses context modifiers with the meta operator to establish and reference directory contexts, making it easier to organize related files.
+Directory context is a feature that allows for more concise file and directory definitions when working with deeply nested paths.
+It uses context modifiers with the meta operator to establish and reference directory contexts, making it easier to organize related files.
 
 ### Context Modifiers
 
-Context modifiers are single characters that can be appended to the meta operator to establish or reference directory contexts. While the examples show `^`, `-`, and `*`, any character can be used as a context modifier. The creator of the archive can choose whatever characters make sense for their use case.
+Context modifiers are single characters that can be appended to the meta operator to establish or reference directory contexts.
+While the examples show `^`, `-`, and `*`, any character can be used as a context modifier.
+The creator of the archive can choose whatever characters make sense for their use case.
 
 ### Usage Rules
 
@@ -578,25 +596,27 @@ Contexts can be created relative to other contexts by combining modifiers:
 
 Example:
 ```hra
-=^ /base/path/         # Create primary context
-=^@ source/           # Create '@' context under '^' -> /base/path/source/
-=^# tests/            # Create '#' context under '^' -> /base/path/tests/
-=@ code.c             # Uses '@' context -> /base/path/source/code.c
-=# test.c             # Uses '#' context -> /base/path/tests/test.c
+=^ /base/path/  # Create primary context
+=^@ source/     # Create '@' context under '^' -> /base/path/source/
+=^# tests/      # Create '#' context under '^' -> /base/path/tests/
+=@ code.c       # Uses '@' context -> /base/path/source/code.c
+=# test.c       # Uses '#' context -> /base/path/tests/test.c
 ```
 
 ### Invalid Usage Examples
 
 ```hra
-# Invalid - relative path without context
+# Invalid - relative path without context.
+# Without a context modifier after the `=`,
+# the path must be absolue and start with `/`
 = relative/path.txt
 
 # Invalid - context path starting with slash when using context
-=^ /root/dir/
-=^ /other.txt        # Invalid - cannot use absolute path with context
+=^ /root/dir/       # Define the context modifier `^` as `/root/dir/`
+=^ /other.txt       # Invalid - cannot use absolute path with context
 
 # Invalid - attempting to navigate above context
-=^ /root/dir/
+=^ /root/different/ # Redefine the context modifier `^` as `/root/dir/`
 =^ ../file.txt      # Invalid - tries to go above context
 
 # Invalid - undefined context
@@ -614,11 +634,12 @@ Finally, if no attributes can be inherited through these means, the system falls
 
 Encoded data in the HRA format represents how the content is stored within the archive itself, not the original file's encoding.
 When data is extracted from the archive, the implementation translates it back to its original form.
-This is similar to how base64 is used in email attachments - the actual file isn't base64 encoded, but its storage/transmission format is.
+This is similar to how base64 is used in email attachments; the actual file isn't base64 encoded, but its storage/transmission format is.
 
 An encoding is specified with the `encoding` operator.
 
-Do not confuse a file that actually contains encoded data with the archived encoded data. If the file contains encoded data, for example base64, then an encoding should not be specified.
+Do not confuse a file that actually contains encoded data with the archived encoded data.
+If the file contains encoded data, for example base64, then an encoding should not be specified.
 
 Encoding inheritance follows the same logic as the [Attribute Inheritance Chain](#attribute-inheritance-chain).
 
@@ -654,17 +675,21 @@ Escaped encoding is a customized UTF-8 encoding for this archive that allows for
 
 The backslash `\` is known as the escape character, and when combined with another character it forms an escape sequence.
 
-The escaped characters will be translated to their actual values. The supported escapes are
-  - `\0` - Null character (0x00)
-  - `\a` - Bell/Alert (0x07)
-  - `\b` - Backspace (0x08)
-  - `\t` - Tab (0x09)
-  - `\n` - Newline (0x0A)
-  - `\v` - Vertical tab (0x0B)
-  - `\f` - Form feed (0x0C)
-  - `\r` - Carriage return (0x0D)
-  - `\\` - Backslash (0x5C)
-  - `\xhh` - Hexadecimal escape (where hh is any hex value)
+The escaped characters will be translated to their actual values. The supported escapes are:
+
+| Escape | Meaning                                          | Value  |
+|--------|--------------------------------------------------|--------|
+| `\0`   | Null character                                   | `0x00` |
+| `\a`   | Bell/Alert                                       | `0x07` |
+| `\b`   | Backspace                                        | `0x08` |
+| `\t`   | Tab                                              | `0x09` |
+| `\n`   | Newline                                          | `0x0A` |
+| `\v`   | Vertical tab                                     | `0x0B` |
+| `\f`   | Form feed                                        | `0x0C` |
+| `\r`   | Carriage return                                  | `0x0D` |
+| `\\`   | Backslash                                        | `0x5C` |
+
+`\xhh` is the hexadecimal escape where `hh` is any hex value.
 
 Actual newlines that end data lines are included in the data.
 This means newlines can be specified with `\n` and an actual newline,
@@ -674,11 +699,14 @@ so it is unnecessary to end lines with a `\n` to include newlines in the data.
 
 The `format` operator is optionally defined.
 
-## Text
+### Text
 
-For text files stored in UTF-8 within the archive, the format operators specifies what text encoding and line endings to use when exporting the file data.
+For text files stored in UTF-8 within the archive, the format operators specifies
+what text encoding and line endings to use when exporting the file data.
 Only one text encoding and one line ending specification can be active for a given file.
-If the format operator is undefined in the header line, all text content is stored and extracted as UTF-8 with the original line endings preserved; text formatting specifications cannot be used since the operator is not defined.
+If the format operator is undefined in the header line, all text content is 
+stored and extracted as UTF-8 with the original line endings preserved;
+text formatting specifications cannot be used since the operator is not defined.
 
 Each format specification consists of:
 1. A single space after the path and any encodings (or previous format specifications)
@@ -686,20 +714,26 @@ Each format specification consists of:
 3. The specification name, optionally bracketed
 
 Text Encodings
-- `utf8` - UTF-8 encoding
-- `utf16le` - UTF-16 little endian
-- `utf16be` - UTF-16 big endian
-- `utf32le` - UTF-32 little endian
-- `utf32be` - UTF-32 big endian
-- `ascii` - ASCII encoding
-- `latin1` - ISO-8859-1 encoding
+
+| Encoding  | Encoding   | Endian |
+|-----------|------------|--------|
+| `utf8`    | UTF-8      |        |
+| `utf16le` | UTF-16     | little |
+| `utf16be` | UTF-16     | big    |
+| `utf32le` | UTF-32     | little |
+| `utf32be` | UTF-32     | big    |
+| `ascii`   | ASCII      |        |
+| `latin1`  | ISO-8859-1 |        |
 
 Line Endings
-- `lf` - Unix style (LF)
-- `crlf` - Windows style (CRLF)
-- `cr` - Classic Mac style (CR)
 
-Examples
+| Line ending | Style       |
+|-------------|-------------|
+| `lf`        | Unix        |
+| `crlf`      | Windows     |
+| `cr`        | Classic Mac |
+
+Examples:
 ```hra
 # Set Windows line endings for all files
 = / @crlf
@@ -710,13 +744,13 @@ Hello World
 
 # Override parent directory line endings
 = /unix/ @lf
-= /unix/script.txt @utf16le  # Uses LF
+= /unix/script.txt @utf16le  # Inherits LF
 Text content
 
 # Multiple formatting specs inherited from different levels
 = /docs/ @utf16le
 = /docs/windows/ @crlf
-= /docs/windows/readme.txt    # Uses utf16le and crlf
+= /docs/windows/readme.txt    # Inherits utf16le and crlf
 
 # No formatting specifications needed for UTF-8 content
 = /notes.txt
@@ -1092,7 +1126,8 @@ Implementation Notes
 
 ### Future Standard Considerations
 
-The following filesystem standards warrant future definition due to their historical significance or modern relevance. Each would require careful analysis to identify preservation-worthy attributes while excluding filesystem-internal details.
+The following filesystem standards warrant future definition due to their historical significance or modern relevance.
+Each would require careful analysis to identify preservation-worthy attributes while excluding filesystem-internal details.
 
 #### Modern Systems
 
@@ -1154,22 +1189,28 @@ Implementation details reserved for future specification.
 #### Historical Systems
 
 ##### Apple DOS 3.3 (`standard=appledos33`)
-Significant for Apple II system preservation. Implementation details reserved for future specification.
+Significant for Apple II system preservation.
+Implementation details reserved for future specification.
 
 ##### Apple ProDOS (`standard=prodos`)
-Advanced Apple II filesystem with features influencing modern Apple systems. Implementation details reserved for future specification.
+Advanced Apple II filesystem with features influencing modern Apple systems.
+Implementation details reserved for future specification.
 
 ##### MSX-DOS (`standard=msxdos`)
-Important for MSX system preservation and CP/M compatibility. Implementation details reserved for future specification.
+Important for MSX system preservation and CP/M compatibility.
+Implementation details reserved for future specification.
 
 ##### ZX Spectrum +3DOS (`standard=plus3dos`)
-Essential for ZX Spectrum software preservation. Implementation details reserved for future specification.
+Essential for ZX Spectrum software preservation.
+Implementation details reserved for future specification.
 
 ##### TRS-80 TRSDOS (`standard=trsdos`)
-Significant for TRS-80 system preservation. Implementation details reserved for future specification.
+Significant for TRS-80 system preservation.
+Implementation details reserved for future specification.
 
 ##### CP/M (`standard=cpm`)
-Historically significant early operating system filesystem. Implementation details reserved for future specification.
+Historically significant early operating system filesystem.
+Implementation details reserved for future specification.
 
 #### Implementation Considerations
 
