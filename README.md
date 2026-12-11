@@ -249,8 +249,8 @@ If the `encoding` operator is defined, zero or more encodings can be specified a
 
 If the `format` operator is defined, zero or more format specifications can be specified after any encodings:
 1. A single space
-2. The format operator
-3. The format specification name, optionally bracketed
+1. The format operator
+1. The format specification name, optionally bracketed
 
 Optionally (there are no required attributes), attributes can be associated with the definition with:
 1. At least one leading spaces
@@ -464,8 +464,8 @@ application/x-human-readable-archive
 
 The MIME type follows these conventions:
 1. Uses the `application` top-level type as it represents a specific file format
-2. Uses the `x-` prefix to denote it is not (yet) registered with IANA 
-3. Uses lowercase hyphenated name following common MIME type naming practices
+1. Uses the `x-` prefix to denote it is not (yet) registered with IANA 
+1. Uses lowercase hyphenated name following common MIME type naming practices
 
 ## String Bracketing
 
@@ -710,8 +710,8 @@ text formatting specifications cannot be used since the operator is not defined.
 
 Each format specification consists of:
 1. A single space after the path and any encodings (or previous format specifications)
-2. The format operator
-3. The specification name, optionally bracketed
+1. The format operator
+1. The specification name, optionally bracketed
 
 Text Encodings
 
@@ -1035,17 +1035,17 @@ Implementation Notes
    - REL files need record length for structure
    - SEQ files are straight data streams
 
-2. Character Set Considerations:
+1. Character Set Considerations:
    - PETSCII stored in `cbm_name` needs encoding preservation
    - Path names use normal filesystem encoding
    - Implementation must handle PETSCII-UTF8 conversion
 
-3. Mapping Recommendations:
+1. Mapping Recommendations:
    - Use standard read-only flags instead of `cbm_locked`
    - Derive sizes from actual file content
    - Ignore physical layout attributes
 
-4. Format Preservation:
+1. Format Preservation:
    - Store file type for proper handling
    - Preserve PETSCII names for authenticity
    - Maintain REL file structure
@@ -1411,14 +1411,14 @@ Only YOU can prevent archive vulnerabilities!
 
 Key security considerations:
 1. Always validate paths for directory traversal attempts
-2. Verify file permissions before extraction
-3. Check for symlink attacks
-4. Validate all attribute values
-5. Implement size limits appropriate for your use case
-6. Scan content for malware before extraction
-7. Verify checksums when provided
-8. Consider the implications of encoded content
-9. Validate all UTF-8 sequences
+1. Verify file permissions before extraction
+1. Check for symlink attacks
+1. Validate all attribute values
+1. Implement size limits appropriate for your use case
+1. Scan content for malware before extraction
+1. Verify checksums when provided
+1. Consider the implications of encoded content
+1. Validate all UTF-8 sequences
 
 # Sparse Files (DRAFT PROPOSAL)
 
@@ -1434,12 +1434,12 @@ Implementation Notes:
    - On filesystems without sparse file support, zero regions must be fully written
    - Block size alignment should be preserved where possible
 
-2. Storage Considerations:
+1. Storage Considerations:
    - Only non-zero regions need to be stored in the archive
    - The sparse map provides reconstruction information
    - Tools should verify sparse_map entries align with sparse_blocks
 
-3. Validation Requirements:
+1. Validation Requirements:
    - All offsets and lengths must be multiples of sparse_blocks
    - sparse_map regions must not overlap
    - sparse_map offsets must be in ascending order
@@ -1467,8 +1467,8 @@ File systems differ in their handling of case sensitivity:
 
 This variance creates challenges when:
 1. Creating archives on one system type for use on another
-2. Validating archive integrity across platforms
-3. Extracting archives to different filesystem types
+1. Validating archive integrity across platforms
+1. Extracting archives to different filesystem types
 
 ## Proposal
 
@@ -1501,8 +1501,8 @@ case_folded_path = unicode_case_fold(normalized_path)
 
 Implementations MUST:
 1. Detect paths that differ only by case
-2. Identify the target system's case sensitivity
-3. Report conflicts during validation phase
+1. Identify the target system's case sensitivity
+1. Report conflicts during validation phase
 
 ##### 2.2 Validation Modes
 
@@ -1513,12 +1513,12 @@ Implementations MUST support these validation modes:
    - Return error code `ECASE_CONFLICT`
    - List all conflicting paths
 
-2. **Warning Mode**
+1. **Warning Mode**
    - Allow case conflicts
    - Log detailed warnings
    - Continue processing
 
-3. **Auto-resolve Mode**
+1. **Auto-resolve Mode**
    - Automatically rename conflicting files
    - Document changes in metadata
    - Continue processing
@@ -1536,7 +1536,7 @@ When operating in Auto-resolve Mode, implementations MUST support these strategi
    File.txt  file_2.txt
    ```
 
-2. **Preserve Strategy**
+1. **Preserve Strategy**
    - Create platform-specific escape sequences
    - Document in metadata
    ```
@@ -1545,7 +1545,7 @@ When operating in Auto-resolve Mode, implementations MUST support these strategi
    File.txt   file{Title}.txt
    ```
 
-3. **Last-Wins Strategy**
+1. **Last-Wins Strategy**
    - Keep only the last occurrence
    - Log skipped entries
 
@@ -1567,10 +1567,10 @@ timestamp=2024-11-14T12:00:00Z
 
 Implementations MUST:
 1. Support all validation modes
-2. Support all resolution strategies
-3. Provide configuration options
-4. Maintain resolution logs
-5. Document their default behavior
+1. Support all resolution strategies
+1. Provide configuration options
+1. Maintain resolution logs
+1. Document their default behavior
 
 ##### 4.2 Configuration Options
 
@@ -1632,33 +1632,33 @@ resolution_strategy=suffix
 
 This proposal maintains backwards compatibility:
 1. Existing archives remain valid
-2. New behavior only triggers on case conflicts
-3. Default strict mode preserves current expectations
-4. Metadata additions are optional
+1. New behavior only triggers on case conflicts
+1. Default strict mode preserves current expectations
+1. Metadata additions are optional
 
 ## Security Considerations
 
 Implementations MUST:
 1. Prevent path traversal via case variants
-2. Validate all generated filenames
-3. Limit automatic rename iterations
-4. Verify resolution metadata integrity
-5. Sanitize logged paths
+1. Validate all generated filenames
+1. Limit automatic rename iterations
+1. Verify resolution metadata integrity
+1. Sanitize logged paths
 
 ## Future Considerations
 
 1. Extended attributes for case preferences
-2. Unicode normalization options
-3. Custom resolution strategies
-4. Network filesystem handling
-5. Cloud storage compatibility
+1. Unicode normalization options
+1. Custom resolution strategies
+1. Network filesystem handling
+1. Cloud storage compatibility
 
 ## References
 
 1. POSIX filename specifications
-2. Windows naming conventions
-3. Unicode Technical Standard #10
-4. Filesystem case sensitivity documentation
+1. Windows naming conventions
+1. Unicode Technical Standard #10
+1. Filesystem case sensitivity documentation
 
 # Timezone Configuration (DRAFT PROPOSAL)
 Version: 0.1
@@ -1671,8 +1671,8 @@ Add timezone configuration support to the HRA format to provide timezone informa
 ## Motivation
 Timezone information is fundamental to timestamp representation. Including it in the archive configuration allows:
 1. Simplified timestamp representation in attributes by making the timezone implicit
-2. Clear documentation of the temporal context for archive content
-3. Single source of truth for timezone interpretation
+1. Clear documentation of the temporal context for archive content
+1. Single source of truth for timezone interpretation
 
 ## Specification
 
@@ -1719,7 +1719,7 @@ With timezone defined in the archive header, attribute timestamps may be specifi
 modified=2024-01-15T14:30:00-05:00
 ```
 
-2. Implicit timezone format (new option):
+1. Implicit timezone format (new option):
 ```hra
 modified=2024-01-15T14:30:00
 ```
@@ -1727,8 +1727,8 @@ Which inherits timezone from archive configuration.
 
 ### Behavior
 1. Timestamps with explicit timezone information use their specified timezone
-2. Timestamps without timezone information use the archive's configured timezone
-3. If no timezone is configured in the archive:
+1. Timestamps without timezone information use the archive's configured timezone
+1. If no timezone is configured in the archive:
    - Implementations MUST assume UTC
    - Implementations MUST require explicit timezone in all timestamps
 
@@ -1736,11 +1736,11 @@ Which inherits timezone from archive configuration.
 1. The timezone value MUST match the RFC 3339 timezone offset format:
    - `Z` or
    - `+` or `-` followed by HH:MM format where HH is a valid hour (00-23) and MM is minutes (00-59)
-2. Invalid timezone values MUST cause validation failure
+1. Invalid timezone values MUST cause validation failure
 
 ### Migration
 1. Existing archives without timezone configuration implicitly default to UTC
-2. Archive processors MUST require explicit timezone in timestamps when processing archives without timezone configuration
+1. Archive processors MUST require explicit timezone in timestamps when processing archives without timezone configuration
 
 ## Rationale
 1. RFC 3339 timezone offset format chosen because:
@@ -1750,15 +1750,15 @@ Which inherits timezone from archive configuration.
    - Human readable
    - Compact representation
 
-2. UTC default chosen because:
+1. UTC default chosen because:
    - Most widely used timezone for data interchange
    - Zero offset simplifies implementation
    - Matches common practice
 
 ## Implementation Notes
 1. Implementations MUST validate timezone format
-2. Implementations MUST validate all timestamps conform to either format
-3. Implementations SHOULD optimize timestamp storage when using implicit format
+1. Implementations MUST validate all timestamps conform to either format
+1. Implementations SHOULD optimize timestamp storage when using implicit format
 
 ## Examples
 
@@ -1774,21 +1774,21 @@ meta= comment# timezone=+09:00
 
 ## Discussion Points
 1. Should we allow timezone changes within an archive via redefinition?
-2. Should we require all timestamps in an archive to use the same format?
-3. Should we add format validation flags for consistency enforcement?
+1. Should we require all timestamps in an archive to use the same format?
+1. Should we add format validation flags for consistency enforcement?
 
 ## Alternatives Considered
 1. IANA timezone names
    - Rejected due to unnecessary dependency
-2. Requiring all timestamps use archive timezone
+1. Requiring all timestamps use archive timezone
    - Rejected for compatibility with existing files
-3. Multiple timezone formats
+1. Multiple timezone formats
    - Rejected for complexity vs benefit
 
 ## Future Considerations
 1. Timezone-specific metadata storage
-2. Format validation flags
-3. Redefinition rules
+1. Format validation flags
+1. Redefinition rules
 
 # File Extensions and Compression (DRAFT PROPOSAL)
 Version: 0.1
@@ -1917,23 +1917,23 @@ Standard compression extensions follow the pattern `.HR{compression}` (uppercase
 ### Compression Detection
 Implementations MUST:
 1. Support reading uncompressed `.hra` files
-2. Detect compressed formats through both:
+1. Detect compressed formats through both:
    - File extension matching
    - Magic number verification when available
-3. Provide clear error messages when compression support is not available
+1. Provide clear error messages when compression support is not available
 
 ### Compression Support
 Implementations SHOULD:
 1. Support reading at least the primary formats for their platform
-2. Document which compression formats are supported
-3. Provide configuration options for compression preferences
-4. Handle decompression transparently when supported
+1. Document which compression formats are supported
+1. Provide configuration options for compression preferences
+1. Handle decompression transparently when supported
 
 Implementations MAY:
 1. Support writing compressed archives
-2. Support additional compression formats
-3. Provide compression level options
-4. Cache decompressed content for performance
+1. Support additional compression formats
+1. Provide compression level options
+1. Cache decompressed content for performance
 
 ## Examples
 
@@ -1967,23 +1967,23 @@ def detect_format(filename, header):
 
 Implementations MUST:
 1. Validate magic numbers before decompression
-2. Set reasonable decompression size limits
-3. Handle decompression errors gracefully
-4. Scan for compression bombs
-5. Verify file integrity after decompression
-6. Validate all file paths after decompression
-7. Check for unusual compression ratios
-8. Implement timeouts for decompression operations
+1. Set reasonable decompression size limits
+1. Handle decompression errors gracefully
+1. Scan for compression bombs
+1. Verify file integrity after decompression
+1. Validate all file paths after decompression
+1. Check for unusual compression ratios
+1. Implement timeouts for decompression operations
 
 ## Future Considerations
 
 1. Standard compression level recommendations
-2. Streaming support guidelines
-3. Multi-file archive handling
-4. Additional compression format support
-5. Content verification methods
-6. Legacy format preservation guidelines
-7. Platform-specific optimization recommendations
+1. Streaming support guidelines
+1. Multi-file archive handling
+1. Additional compression format support
+1. Content verification methods
+1. Legacy format preservation guidelines
+1. Platform-specific optimization recommendations
 
 # Link Standard (DRAFT PROPOSAL) (standard=link)
 Version: 0.1
@@ -1996,9 +1996,9 @@ Define standard attributes for representing various types of file and directory 
 ## Motivation
 File systems support various linking mechanisms that are essential for:
 1. File organization and space efficiency
-2. System configuration and administration
-3. Cross-platform compatibility
-4. Resource sharing and access
+1. System configuration and administration
+1. Cross-platform compatibility
+1. Resource sharing and access
 
 ## Link Types and Attributes
 
@@ -2068,27 +2068,27 @@ Example:
 ### Link Creation
 Implementations MUST:
 1. Validate link target existence (when possible)
-2. Verify link creation permissions
-3. Handle recursive links safely
-4. Preserve link attributes during archive creation
-5. Support platform-specific link types
+1. Verify link creation permissions
+1. Handle recursive links safely
+1. Preserve link attributes during archive creation
+1. Support platform-specific link types
 
 ### Link Resolution
 Implementations MUST:
 1. Resolve symbolic links safely
-2. Handle broken links gracefully
-3. Prevent link cycles
-4. Respect filesystem boundaries
-5. Maintain link chains when possible
+1. Handle broken links gracefully
+1. Prevent link cycles
+1. Respect filesystem boundaries
+1. Maintain link chains when possible
 
 ### Security Considerations
 Implementations MUST:
 1. Validate all link targets
-2. Prevent path traversal attacks
-3. Respect filesystem permissions
-4. Handle dangling links safely
-5. Limit link chain depth
-6. Verify link types match declarations
+1. Prevent path traversal attacks
+1. Respect filesystem permissions
+1. Handle dangling links safely
+1. Limit link chain depth
+1. Verify link types match declarations
 
 ## Platform-Specific Behavior
 
@@ -2098,7 +2098,7 @@ Implementations MUST:
    - Fall back to copy when symlinks not supported
    - Preserve relative/absolute path choice
 
-2. Hard Links:
+1. Hard Links:
    - Create only within same filesystem
    - Verify inode numbers when provided
    - Update link counts appropriately
@@ -2109,7 +2109,7 @@ Implementations MUST:
    - Use native symlinks when available
    - Fall back to shortcuts when necessary
 
-2. Junction Points:
+1. Junction Points:
    - Directory-only target restriction
    - Local volume requirement
    - Administrator privileges check
@@ -2120,7 +2120,7 @@ Implementations MUST:
    - Provide fallback mechanisms
    - Preserve link metadata
 
-2. Error Handling:
+1. Error Handling:
    - Report unsupported link types
    - Handle permission issues gracefully
    - Provide clear error messages
@@ -2133,12 +2133,12 @@ Implementations MUST:
    - Normalized paths only
    - Valid characters only
 
-2. Type Checks:
+1. Type Checks:
    - Target type matches declaration
    - Valid filesystem type
    - Supported link type
 
-3. Permission Checks:
+1. Permission Checks:
    - Link creation allowed
    - Target readable
    - Source writable
@@ -2149,7 +2149,7 @@ Implementations MUST:
    - Link type must be valid
    - Mount points need source
 
-2. Optional Attributes:
+1. Optional Attributes:
    - Verify format when present
    - Ignore if unsupported
    - Warn on platform mismatch
@@ -2215,15 +2215,15 @@ Implementations MUST:
 
 ### From Existing Archives
 1. Identify existing link patterns
-2. Convert to standardized attributes
-3. Validate converted links
-4. Document changes
+1. Convert to standardized attributes
+1. Validate converted links
+1. Document changes
 
 ### To Newer Versions
 1. Preserve backward compatibility
-2. Support attribute updates
-3. Provide conversion tools
-4. Document new features
+1. Support attribute updates
+1. Provide conversion tools
+1. Document new features
 
 ## Future Considerations
 
@@ -2232,17 +2232,17 @@ Implementations MUST:
    - Extended metadata
    - Platform-specific flags
 
-2. New Link Types:
+1. New Link Types:
    - Network links
    - Cloud storage links
    - Virtual filesystem links
 
-3. Enhanced Security:
+1. Enhanced Security:
    - Link verification
    - Chain validation
    - Permission mapping
 
-4. Platform Support:
+1. Platform Support:
    - Additional systems
    - New link types
    - Filesystem features
@@ -2250,7 +2250,7 @@ Implementations MUST:
 ## References
 
 1. POSIX symbolic link specification
-2. Windows junction point documentation
-3. Linux mount namespace documentation
-4. File system linking best practices
+1. Windows junction point documentation
+1. Linux mount namespace documentation
+1. File system linking best practices
 
