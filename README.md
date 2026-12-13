@@ -22,13 +22,13 @@ meta= comment# redefine~ escape\ assignment= continuation\ opener" closer" encod
 # The first two lines are more expressive than they seem; they define the type of
 # whitespace character and newline string used in the rest of the file.
 # The third line holds the file format version.
-# The fourth line defines the optional operator symbols with the:
+# The fourth line defines the optional marker strings with the:
 # - `meta` as `=`
 # - `comment` as `#`
 # - `redefine` as `~`
 # - `escape` as `\`
 # - attribute `assignment` as `=`
-# - line `continuation` operator as `\`
+# - line `continuation` marker as `\`
 # - `opener` for contiguous strings as `"`
 # - `closer` for contiguous strings as `"`
 # - file `encoding` as `$`
@@ -55,7 +55,7 @@ nopqrstuvwxyz
 
 # An executable file
 = "/texts/Shakespere/Player and the Pipe" perm=rwxrwxr-x user=sue group=sue
-# This is a comment. The below escape character escapes the comment operator so
+# This is a comment. The below escape character escapes the comment marker so
 # it is included in the file data.
 \#!/bin/bash
 RED='\033[0;31m'; GREEN='\033[0;32m'; BLUE='\033[0;34m'; NC='\033[0m'
@@ -135,9 +135,9 @@ void test() {}
 MIT License...
 
 ~ meta@ comment; redefine
-; This is a comment. The above redefines the meta and comment operators characters
-; to be `@` and `;` it also undefines the `redefine` operator which can no longer
-; be used. The comment operator can also be undefined in the same way.
+; This is a comment. The above redefines the meta and comment marker strings
+; to be `@` and `;` it also undefines the `redefine` marker which can no longer
+; be used. The comment marker can also be undefined in the same way.
 
 @ /files/and/directories/are/now/defined/with/the/@/prefix.txt
 
@@ -161,9 +161,9 @@ The header is four lines and defines how to interpret the rest of the file.
 The file must start with the string `Human`. Then:
 
 1. One character to be used as the space character for the rest of the file
-    - This documentation refers to this character as **space**
-    - Typically, it is the *space* `0x20` or *tab* `0x09` character.
-      Tab may be a good choice if your paths contain many `0x20` *spaces*.
+   - This documentation refers to this character as **space**
+   - Typically, it is the *space* `0x20` or *tab* `0x09` character.
+     Tab may be a good choice if your paths contain many `0x20` *spaces*.
 1. The string `Readable`
 1. The character string after `Readable` and before `Archive` defines
    the newline string for the rest of the document
@@ -184,26 +184,27 @@ View the [Format Version](#format-version) section for the version meaning.
 #### Fourth (Archive Configuration) Line
 
 The fourth line contains configuration for the archive file.
-The main configuration is the operator symbols, but
+The main configuration is the marker strings, but
 file system attribute standards can also be specified.
 
-##### Operators
+##### Markers
 
-Operators specify the symbols used by the file.
-Use the specifier string as a prefix to the symbol as in `meta=`,
-where `meta` is the specifier and `=` is the symbol; there is no
-separation symbol.
-All operators are optional.
+Markers are the strings that have special meaningings in the file.
 
-Operator specifiers:
+To assign one, write the marker name followed by the marker string,
+as in `meta=`, where `meta` is the name and `=` is the string; there is no separator.
+
+All markers are optional.
+
+Marker names:
 
 - `meta`: marks a line that defines a new file or directory.
 - `comment`: marks a comment line.
-- `redefine`: marks a line of operator redefinitions.
-              If named, unlike the other operators, it must be
-              assigned a symbol on this line; a later redefinition
+- `redefine`: marks a line of marker redefinitions.
+              If named, unlike the other markers, it must be
+              assigned a string on this line; a later redefinition
               may redefine it or undefine it.
-- `escape`: lets an operator begin a line in file data.
+- `escape`: lets a marker begin a line in file data.
 - `assignment`: separates an attribute's name from its value.
 - `continuation`: ends a line that continues on the next.
 - `opener`: starts a contiguous string that ends only at the closer.
@@ -220,40 +221,42 @@ Operator specifiers:
               (base 10) appended to file content.
               If undefined, text files get one and binary files get zero.
 
-The symbols can be any string, but cannot include the configured whitespace character.
+Marker strings may contain any character except the configured whitespace
+character or newline string. The markers that appear at the start of a line
+must all differ, and none may be a prefix of another.
 
-An operator named without a symbol is indicated for later definition but is currently undefined.
+A marker named without a string is indicated for later definition but is currently undefined.
 This is only allowed if `redefine` is assigned,
-which allows the operator to be defined later by a redefinition.
-An operator that is not given at all cannot be used or redefined.
+which allows the marker to be defined later by a redefinition.
+A marker that is not given at all cannot be used or redefined.
 
-To define the operators:
+To define the markers:
 
-1. The operator name
+1. The marker name
 1. No separating spaces
-1. The operator string. It may not contain spaces.
-1. Optionally, to have more operator assignments the following can be repeated:
-    1. A single space
-    1. More operator assignments as described in the steps above.
+1. The marker string. It may not contain spaces.
+1. Optionally, to have more marker assignments the following can be repeated:
+   a. A single space
+   a. More marker assignments as described in the steps above.
 
 For example, `meta= comment// escape123` defines the:
 
-- `meta` operator as `=`
-- `comment` operator as `//`
-- `escape` operator as `123`
-- Other operators are not indicated and thus unusable
+- `meta` marker as `=`
+- `comment` marker as `//`
+- `escape` marker as `123`
+- Other markers are not indicated and thus unusable
 
 Parser Capability Requirements:
 
-- All operators that will be used anywhere in the file
+- All markers that will be used anywhere in the file
   MUST be indicated in this line for parser capability checks
-- Any attempt to use or redefine an operator that was not at
+- Any attempt to use or redefine a marker that was not at
   least indicated in this line MUST result in a parse error
 
 ##### File System Attributes Specifier
 
 `standard=` may also be included on this line.
-It is not an operator assignment but rather a comma-separated list of file
+It is not a marker assignment but rather a comma-separated list of file
 system names for the attribute standards to apply.
 See [Attribute Standards](#attribute-standards).
 
@@ -263,36 +266,36 @@ See [Attribute Standards](#attribute-standards).
 
 The meta line defines a path for a file or directory and its attributes.
 
-The meta operator is defined with the `meta` assignment.
+The meta marker is defined with the `meta` assignment.
 
 The definition at a minimum requires the following in order on the same line:
 
-1. The meta operator
+1. The meta marker
 1. An optional directory context, which contains no space
 1. A single space
 1. A POSIX path, optionally bracketed
-    - If referencing an already defined directory context, the path must not begin with a forward slash
-    - If not bracketed, spaces may not be used
-    - Path must not contain `.` or `..` path components
-    - Path must not contain consecutive forward slashes (`//`)
+   - If referencing an already defined directory context, the path must not begin with a forward slash
+   - If not bracketed, spaces may not be used
+   - Path must not contain `.` or `..` path components
+   - Path must not contain consecutive forward slashes (`//`)
 
 If the POSIX path ends with a single trailing forward slash (`/`),
 a directory is specified, not a file.
 
-If the `encoding` operator is defined,
+If the `encoding` marker is defined,
 zero or more encodings can be specified after the path:
 
 1. A single space
-1. The encoding operator
+1. The encoding marker
 1. The encoding name, optionally bracketed
 1. Optionally, steps 1-2 can be repeated for additional encodings which are
    applied left to right
 
-If the `format` operator is defined,
+If the `format` marker is defined,
 zero or more format specifications can be specified after any encodings:
 
 1. A single space
-1. The format operator
+1. The format marker
 1. The format specification name, optionally bracketed
 
 Optionally (there are no required attributes),
@@ -300,10 +303,10 @@ attributes can be associated with the definition with:
 
 1. At least one leading space
 1. Optionally, to allow multi-line attribute assignments the following can be included:
-   - The line continuation operator
+   - The line continuation marker
    - Zero or more spaces
 1. The attribute name string, optionally bracketed
-1. The attribute assignment operator
+1. The attribute assignment marker
 1. The attribute value string, optionally bracketed
 1. Optionally, the above steps can be repeated for more attribute assignments
 
@@ -315,8 +318,8 @@ The lines following the file meta line can be data lines.
 Data lines can be intermixed with lines that begin with comments and
 redefinitions that should not be included in the data.
 
-To have the meta, comment, redefine, continuation, trailing operators at the
-beginning of a data line, the escape operator must precede the operator to
+To have the meta, comment, redefine, continuation, trailing markers at the
+beginning of a data line, the escape marker must precede the marker to
 allow them to be included in data.
 
 File data ends at the last non-empty data line.
@@ -327,17 +330,17 @@ The data lines following a file meta line are parsed according to these rules:
    - Zero or more characters that are not newline characters
    - A newline character sequence as defined in the header
 1. If the data line begins with:
-   - The meta operator (if defined)
-   - The comment operator (if defined)
-   - The redefine operator (if defined)
-   - The trailing operator (if defined)
-   Then the escape operator (if defined) must precede it to include it as data
+   - The meta marker (if defined)
+   - The comment marker (if defined)
+   - The redefine marker (if defined)
+   - The trailing marker (if defined)
+   Then the escape marker (if defined) must precede it to include it as data
 1. Empty lines are preserved as part of the data
    unless they appear after the last non-empty data line.
    If there are no non-empty data lines then no empty lines are preserved.
 1. Data collection ends at either:
    - The next meta line (if defined)
-   - A trailing operator line (if defined)
+   - A trailing marker line (if defined)
    - The end of the file
 
 #### Comments
@@ -345,20 +348,20 @@ The data lines following a file meta line are parsed according to these rules:
 Comments allow for information about the archive to be conveyed to the reader
 without affecting the data described in the archive.
 
-The comment operator is defined with the `comment` assignment and is optional.
+The comment marker is defined with the `comment` assignment and is optional.
 If undefined, comments cannot be used.
 
-Comments can only be started by the comment operator at the beginning of the line and continue to the end of the line.
+Comments can only be started by the comment marker at the beginning of the line and continue to the end of the line.
 
 When using line continuation, comment lines are allowed between the continued lines and are ignored when assembling the logical line. The last example below demonstrates this.
 
 Comments can appear intermixed in data lines.
 See escaping in the [Data Lines](#data-lines) section to include lines
-beginning with the comment operator string in the file data.
+beginning with the comment marker string in the file data.
 
 The definition requires the following in order on the same line:
 
-1. The comment operator at the beginning of the line
+1. The comment marker at the beginning of the line
 1. Zero or more characters
 1. A newline character
 
@@ -371,7 +374,7 @@ Regular file content
 # This is a comment within the file data
 More content
 
-# Changing comment operator
+# Changing comment marker
 ~ comment//
 // Now using different comment style
 = /other.txt
@@ -388,30 +391,30 @@ Content here
 
 #### Redefinitions
 
-Operators can be redefined throughout the document.
+Markers can be redefined throughout the document.
 
-The redefinition operator is defined with the `redefine` assignment.
-If included in the header, `redefine` must be assigned a symbol or it is a parse error.
+The redefinition marker is defined with the `redefine` assignment.
+If included in the header, `redefine` must be assigned a string or it is a parse error.
 If undefined, redefinitions cannot be used.
 
-Redefinitions are indicated by a line starting with the redefine operator.
+Redefinitions are indicated by a line starting with the redefine marker.
 There can be multiple redefinitions in the same line.
 
-Beyond redefining, operators can also be undefined, including `redefine` by not
+Beyond redefining, markers can also be undefined, including `redefine` by not
 providing an assignment string.
 
 Redefinitions can appear intermixed in data lines.
 See escaping in the [Data Lines](#data-lines) section to include lines
-beginning with the redefine operator string in the file data.
+beginning with the redefine marker string in the file data.
 
 The redefinition line requires the following in order:
 
-1. The redefinition operator at the start of the line
+1. The redefinition marker at the start of the line
 1. Zero or more redefinitions, each consisting of:
    a. A single space
-   a. The operator name to be redefined, optionally bracketed
-   a. The operator assignment operator if providing a new symbol
-   a. The new operator string if providing a new symbol, optionally bracketed
+   a. The marker name to be redefined, optionally bracketed
+   a. The new marker string, immediately after the name, if providing one,
+      optionally bracketed
 
 Examples:
 ```hra
@@ -421,8 +424,8 @@ Examples:
 # Multiple redefinitions on one line
 ~ meta@ comment# escape\ opener[ closer]
 
-# Undefining operators
-~ comment escape    # Removes comment and escape operators
+# Undefining markers
+~ comment escape    # Removes comment and escape markers
 
 # Using continuation for readability
 ~ meta@ \
@@ -431,29 +434,29 @@ Examples:
   opener[ \
   closer]
 
-# Redefining to multi-character operators
+# Redefining to multi-character markers
 ~ meta=== comment### escape\\\
 ```
 
 #### Trailing Newlines
 
-Trailing newlines can be specified with the `trailing` operator.
-The trailing operator is followed by the base ten encoded number to explicitly
+Trailing newlines can be specified with the `trailing` marker.
+The trailing marker is followed by the base ten encoded number to explicitly
 specify the number of trailing newlines to append after the last non-empty data
 line.
-Any empty lines between the last non-empty data line and the trailing operator
+Any empty lines between the last non-empty data line and the trailing marker
 are NOT considered part of the file data.
 This allows for cleaner file organization while preserving exact trailing
 whitespace when needed.
 
 See escaping in the [Data Lines](#data-lines) section to include lines
-beginning with the trailing operator string in the file data.
+beginning with the trailing marker string in the file data.
 
 Default Values:
 
 - Text files (determined by content and/or decoders): 1 trailing newline
 - Binary files (determined by encoders): 0 trailing newlines
-- The default can be overridden by an explicit trailing operator
+- The default can be overridden by an explicit trailing marker
 
 Trailing newlines do not follow the attribute inheritance chain since
 inheritance could cause unexpected content modifications.
@@ -462,7 +465,7 @@ trailing newlines based on their content and purpose, making inheritance
 impractical and potentially harmful to file integrity.
 
 Directories, being containers rather than content, cannot have trailing newlines.
-The trailing operator is invalid when used in directory definitions and any
+The trailing marker is invalid when used in directory definitions and any
 attempt to specify trailing newlines for a directory will result in a parse error.
 This restriction maintains the clear distinction between file content handling
 and directory structure.
@@ -538,30 +541,30 @@ See [RFC 6838](https://www.rfc-editor.org/info/rfc6838/) for details.
 
 The hra format supports string bracketing to allow the inclusion of spaces and
 other special characters.
-A bracketed string is one that begins with the `opener` operator and ends with
-the `closer` operator.
-If the `closer` operator is undefined and the `opener` operator is defined,
-the `opener` operator also serves as the `closer` operator.
+A bracketed string is one that begins with the `opener` marker and ends with
+the `closer` marker.
+If the `closer` marker is undefined and the `opener` marker is defined,
+the `opener` marker also serves as the `closer` marker.
 
 Bracketing is particularly useful for:
 
 - Paths containing spaces
 - Paths containing special characters that might otherwise require escaping
-- Paths containing an operator that could be misinterpreted if unbracketed
+- Paths containing a marker that could be misinterpreted if unbracketed
 
 The syntax for a bracketed string:
 
-1. The opener operator
+1. The opener marker
 1. Zero or more of the following:
-    - the escape operator followed by the closer operator
-    - a character
-1. The closer operator
+   - the escape marker followed by the closer marker
+   - a character
+1. The closer marker
 
 ### Examples
 
 ```hra
 opener" escape\ comment# redefine~ meta=
-# Above operator assignments:
+# Above marker assignments:
 # - double quote as both opener and closer
 # - backslash as escape
 # - hash as comment
@@ -575,7 +578,7 @@ opener" escape\ comment# redefine~ meta=
 # Escaped quote within path
 = "/Users/John\"Smith/file.txt"
 
-# redefine operator assignments with different opener and closer:
+# redefine marker assignments with different opener and closer:
 # Angle brackets as opener/closer
 ~ opener< closer>
 
@@ -608,13 +611,13 @@ and gives software clear rules for handling files of different versions.
 
 Directory context is a feature that allows for more concise file and directory
 definitions when working with deeply nested paths.
-It uses context modifiers with the meta operator to establish and reference
+It uses context modifiers with the meta marker to establish and reference
 directory contexts, making it easier to organize related files.
 
 ### Context Modifiers
 
 Context modifiers are single characters that can be appended to the meta
-operator to establish or reference directory contexts. While the examples show
+marker to establish or reference directory contexts. While the examples show
 `^`, `-`, and `*`, any character can be used as a context modifier.
 The creator of the archive can choose whatever characters make sense for their
 use case.
@@ -622,24 +625,24 @@ use case.
 ### Usage Rules
 
 1. Creation of Context:
-    - `=<modifier>` followed by a full path creates
-      a new context identified by that modifier
-    - The path must be absolute (start with `/`)
-    - Multiple contexts can exist simultaneously using different modifiers
+   - `=<modifier>` followed by a full path creates
+     a new context identified by that modifier
+   - The path must be absolute (start with `/`)
+   - Multiple contexts can exist simultaneously using different modifiers
 1. Reference of Context:
-    - `=<modifier>` followed by a relative path uses
-      the previously established context
-    - The relative path is appended to the context path
-    - The path must not begin with a forward slash
+   - `=<modifier>` followed by a relative path uses
+     the previously established context
+   - The relative path is appended to the context path
+   - The path must not begin with a forward slash
 1. Context Redefinition:
-    - An existing context can be redefined by creating a new context
-      with the same modifier using the same syntax as a creation of context
-    - After redefinition, all subsequent references to that context will use the new path
-    - Redefinition does not affect previously defined files/directories
+   - An existing context can be redefined by creating a new context
+     with the same modifier using the same syntax as a creation of context
+   - After redefinition, all subsequent references to that context will use the new path
+   - Redefinition does not affect previously defined files/directories
 1. Path Resolution:
-    - When using a context, the path provided is appended to the context path
-    - The resulting path must be normalized (no `//`, `..`, or `.` references)
-    - Paths used with contexts must not begin with a forward slash
+   - When using a context, the path provided is appended to the context path
+   - The resulting path must be normalized (no `//`, `..`, or `.` references)
+   - Paths used with contexts must not begin with a forward slash
 
 ### Examples
 
@@ -722,7 +725,7 @@ the archive, the implementation translates it back to its original form.
 This is similar to how base64 is used in email attachments; the actual file
 isn't base64 encoded, but its storage/transmission format is.
 
-An encoding is specified with the `encoding` operator.
+An encoding is specified with the `encoding` marker.
 
 Do not confuse a file that actually contains encoded data with the archived
 encoded data. If the file contains encoded data, for example base64, then an
@@ -791,21 +794,21 @@ so it is unnecessary to end lines with a `\n` to include newlines in the data.
 
 ## Formatted Data
 
-The `format` operator is optionally defined.
+The `format` marker is optionally defined.
 
 ### Text
 
-For text files stored in UTF-8 within the archive, the format operator specifies
+For text files stored in UTF-8 within the archive, the format marker specifies
 what text encoding and line endings to use when exporting the file data.
 Only one text encoding and one line ending specification can be active for a given file.
-If the format operator is undefined in the header line, all text content is
+If the format marker is undefined in the header line, all text content is
 stored and extracted as UTF-8 with the original line endings preserved;
-text formatting specifications cannot be used since the operator is not defined.
+text formatting specifications cannot be used since the marker is not defined.
 
 Each format specification consists of:
 
 1. A single space after the path and any encodings (or previous format specifications)
-1. The format operator
+1. The format marker
 1. The specification name, optionally bracketed
 
 Text Encodings:
@@ -1006,15 +1009,15 @@ standard=time,fat32
 Implementation Notes:
 
 1. FAT32 Specific Considerations:
-    - Time resolution is limited (2-second for modify time, date-only for access)
-    - Case preservation depends on file system implementation
-    - 8.3 names must be stored for compatibility
-    - Directory entries may have both short and long names
+   - Time resolution is limited (2-second for modify time, date-only for access)
+   - Case preservation depends on file system implementation
+   - 8.3 names must be stored for compatibility
+   - Directory entries may have both short and long names
 1. Standard Limitations:
-    - FAT32 doesn't support ownership
-    - Access time is date-only
-    - No permission bits or ACLs
-    - Limited attribute set compared to modern file systems
+   - FAT32 doesn't support ownership
+   - Access time is date-only
+   - No permission bits or ACLs
+   - Limited attribute set compared to modern file systems
 
 Multi-Standard Example:
 ```hra
@@ -1407,18 +1410,18 @@ When duplicate paths are detected during validation:
 
 ## Preprocessors
 
-The hra format uses preprocessor verification through removal markers.
-Each preprocessor listed in the file must remove its specific marker for the file to be valid.
-If any markers remain, the hra parser rejects the file as incompletely processed.
+The hra format uses preprocessor verification through removal sentinels.
+Each preprocessor listed in the file must remove its specific sentinel for the file to be valid.
+If any sentinels remain, the hra parser rejects the file as incompletely processed.
 
 This provides two key benefits:
 
 1. Guaranteed preprocessing completion - unprocessed files are invalid
-1. Enforced preprocessing order - markers must be removed in sequence since
-   earlier preprocessors will fail if they find markers that should come after them
+1. Enforced preprocessing order - sentinels must be removed in sequence since
+   earlier preprocessors will fail if they find sentinels that should come after them
 
-The verification is achieved by embedding markers before the header that
-preprocessors must remove. Each marker:
+The verification is achieved by embedding sentinels before the header that
+preprocessors must remove. Each sentinel:
 
 - Has a unique random suffix to prevent collisions
 - Names its required preprocessor
@@ -1427,16 +1430,16 @@ preprocessors must remove. Each marker:
 
 Each preprocessor needs to:
 
-1. Verify no markers that should come after it are present
-1. Find and remove its specific marker
-1. Leave all subsequent preprocessor markers unchanged
+1. Verify no sentinels that should come after it are present
+1. Find and remove its specific sentinel
+1. Leave all subsequent preprocessor sentinels unchanged
 
 ### Key Implementation Notes
 
 1. **Error Handling**
-   - Preprocessors should verify that no markers that should come after them exist
-   - Should fail if incorrect order detected or own marker not found
-1. **Marker Uniqueness**
+   - Preprocessors should verify that no sentinels that should come after them exist
+   - Should fail if incorrect order detected or own sentinel not found
+1. **Sentinel Uniqueness**
    - Use sufficiently random strings (e.g. 8+ hex chars)
    - Include preprocessor name to avoid confusion
    - Consider including version info if relevant
@@ -1445,12 +1448,12 @@ Each preprocessor needs to:
    - Important for error reporting
    - Some may need wrapper scripts to ensure this
 1. **Header Validation**
-   - By placing markers before the "Human" string, any unprocessed markers will prevent the file from being recognized as a valid hra file
+   - By placing sentinels before the "Human" string, any unprocessed sentinels will prevent the file from being recognized as a valid hra file
    - This provides immediate validation failure rather than requiring a full file parse
 1. **Processing Order**
-   - Order is enforced simply by the sequence of marker lines
-   - Each preprocessor must verify no markers that should come after it are present
-   - Makes it impossible to run preprocessors out of order without adding complexity to the markers themselves
+   - Order is enforced simply by the sequence of sentinel lines
+   - Each preprocessor must verify no sentinels that should come after it are present
+   - Makes it impossible to run preprocessors out of order without adding complexity to the sentinels themselves
 
 ### Examples
 
@@ -1495,14 +1498,14 @@ meta= comment# redefine~ escape/ assignment= continuation\ opener" closer"
 ```bash
 # function can be used to wrap other preprocessors
 run_if_first() {
-    local marker="$1"
+    local sentinel="$1"
     local cmd="$2"
     shift 2
 
-    if [ "$(head -n1 input.hra)" = "$marker" ]; then
+    if [ "$(head -n1 input.hra)" = "$sentinel" ]; then
         "$cmd" "$@"
     else
-        echo "Error: Expected $marker as first line" >&2
+        echo "Error: Expected $sentinel as first line" >&2
         exit 1
     fi
 }
@@ -1521,8 +1524,8 @@ meta= comment# redefine~ escape/ assignment= continuation\ opener" closer"
 
 #### sed processor
 ```bash
-marker="REQUIRES_SED_PREPROCESSING_x394nv84"
-sed "1{/^$marker\$/!q1};/$marker/d" input.hra > output.hra
+sentinel="REQUIRES_SED_PREPROCESSING_x394nv84"
+sed "1{/^$sentinel\$/!q1};/$sentinel/d" input.hra > output.hra
 ```
 
 4. **After sed processing (final state)**
@@ -2439,25 +2442,23 @@ Comments are only allowed at the start of a line, but many examples put a traili
 #### Escaping
 
 - There is no way to write a data line that starts with a literal escape character, or a bracketed string that ends with one. Define escape followed by escape as one literal escape, and define what escape followed by anything else does (a parse error is probably best).
-- Escaped Encoding hardcodes `\` as its escape character, but the archive's escape operator is configurable.
+- Escaped Encoding hardcodes `\` as its escape character, but the archive's escape marker is configurable.
 
-#### Operators and redefinitions
+#### Markers and redefinitions
 
-- The redefinition steps still include an "operator assignment operator", but the header grammar and the examples have no separator (`meta@`, not `meta=@`).
-- The multi-character redefinition examples are ambiguous. `meta===` could parse several ways, and `escape\\\` ends in `\`, which is also the continuation operator.
-- The Operators section uses specifier and symbol, while the rest of the document uses name and string. Pick one set of terms.
-- The bracketing examples redefine `closer`, but the example header never indicates it, which breaks the rule that an operator must be indicated before it is redefined.
+- The multi-character redefinition examples are ambiguous. `meta===` could parse several ways, and `escape\\\` ends in `\`, which is also the continuation marker.
+- The bracketing examples redefine `closer`, but the example header never indicates it, which breaks the rule that a marker must be indicated before it is redefined.
 
 #### Directory contexts
 
 - State how creating a context differs from using one. The "invalid" example `=^ /other.txt` contradicts the redefinition rule; requiring context paths to end in `/` would separate them.
-- The examples use `$`, `@` and `#` as modifiers, which collide with the encoding, format and comment operators. Also restrict "any character" (no space, no assignment operator, and so on).
+- The examples use `$`, `@` and `#` as modifiers, which collide with the encoding, format and comment markers. Also restrict "any character" (no space, no assignment marker, and so on).
 
 #### Inheritance, defaults and the header
 
 - "First encountered set" suggests all-or-nothing, but the Formatted Data examples merge per category. Default values for attributes are never defined, and the main example's fallback to descendants is circular for a single-pass parser.
-- The header rules say the file must start with `Human`, but Preprocessors puts markers before it. Say "after preprocessing".
-- `$ascii` and `$utf8` overlap with `@ascii` and `@utf8`. Decide which operator owns text encoding.
+- The header rules say the file must start with `Human`, but Preprocessors puts sentinels before it. Say "after preprocessing".
+- `$ascii` and `$utf8` overlap with `@ascii` and `@utf8`. Decide which marker owns text encoding.
 
 #### Attributes and standards
 
