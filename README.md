@@ -59,25 +59,32 @@ nopqrstuvwxyz
 # it is included in the file data.
 \#!/bin/bash
 RED='\033[0;31m'; GREEN='\033[0;32m'; BLUE='\033[0;34m'; NC='\033[0m'
-play_note() { echo -e "${BLUE} Playing note: $1 ${NC}"; sleep 0.5; }
-attempt_manipulation() {
-    echo -e "${RED}Attempting to manipulate...${NC}"
-    [[ $((RANDOM % 2)) -eq 0 ]] && echo "But these cannot I command to any utterance of harmony..." ||
-    echo "'Sblood, do you think I am easier to be played on than a pipe?"
-    return 1
-}
 echo "== The Player and the Pipe ==="
 while true; do
-    echo -e "\nWhat would you attempt?\n1. Play the pipe honestly\n2. Attempt to manipulate\n3. Exit"
-    read -p "Choose your action (1-3): " choice
-    case $choice in
-        1) echo -e "\n${GREEN}Attempting to play the pipe with genuine intent...${NC}"
-           for note in do re mi fa sol; do play_note $note; done
-           echo "The pipe responds to honest interaction.";;
-        2) echo; attempt_manipulation; echo "You cannot play upon me.";;
-        3) echo -e "\nExiting - Though you can fret me, you cannot play upon me."; exit 0;;
-        *) echo "Invalid choice. Please select 1-3.";;
-    esac
+  echo
+  echo What would you attempt?
+  echo 1. Play the pipe honestly
+  echo 2. Attempt to manipulate
+  echo 3. Exit
+  read -p "Choose your action (1-3): " choice
+  case $choice in
+    1)  echo -e "\n${GREEN}Attempting to play the pipe with genuine intent...${NC}"
+        for note in do re mi fa sol; do
+          echo -e "${BLUE} $note ${NC}"
+          sleep 0.5
+        done
+        echo "The pipe responds to honest interaction.";;
+    2)  echo -e "\n${RED}Attempting to manipulate...${NC}"
+        [[ $((RANDOM % 2)) -eq 0 ]] &&
+          echo "But these cannot I command to any utterance of harmony..." ||
+          echo "'Sblood, do you think I am easier to be played on than a pipe?";
+        sleep 1
+        echo You cannot play upon me.
+        sleep 1 ;;
+    3)  echo -e "\nExiting - Though you can fret me, you cannot play upon me."
+        exit 0;;
+    *)  echo "Invalid choice. Please select 1-3.";;
+  esac
 done
 
 # A file with spaces in the path. The attributes for the `text` directory are
@@ -400,8 +407,8 @@ If undefined, redefinitions cannot be used.
 Redefinitions are indicated by a line starting with the redefine marker.
 There can be multiple redefinitions in the same line.
 
-Beyond redefining, markers can also be undefined, including `redefine` by not
-providing an assignment string.
+Beyond redefining, markers can also be undefined by not providing an assignment string.
+This includes `redefine` to disable further use of it.
 
 Redefinitions can appear intermixed in data lines.
 See escaping in the [Data Lines](#data-lines) section to include lines
@@ -413,8 +420,7 @@ The redefinition line requires the following in order:
 1. Zero or more redefinitions, each consisting of:
    a. A single space
    a. The marker name to be redefined, optionally bracketed
-   a. The new marker string, immediately after the name, if providing one,
-      optionally bracketed
+   a. The new marker string, if redefining the marker. (optionally bracketed)
 
 Examples:
 ```hra
@@ -736,14 +742,14 @@ Encoding inheritance follows the same logic as the
 
 Common encodings:
 
-| Name             | Encoding Type | Specification                                                   |
-|------------------|---------------|-----------------------------------------------------------------|
-| `base64`         | binary        | [RFC 4648 S4](https://www.rfc-editor.org/rfc/rfc4648#section-4) |
-| `base32`         | binary        | [RFC 4648 S6](https://www.rfc-editor.org/rfc/rfc4648#section-6) |
-| `hex`            | binary        | [RFC 4648 S8](https://www.rfc-editor.org/rfc/rfc4648#section-8) |
-| `escape`         | custom text   | [Escaped Encoding](#escaped-encoding)                           |
-| `ascii`          | text          | [RFC 20](https://www.rfc-editor.org/rfc/rfc20)                  |
-| `utf8` (default) | text          | [RFC 3629](https://www.rfc-editor.org/rfc/rfc3629)              |
+| Name            | Type   | Specification                                                   |
+|-----------------|--------|-----------------------------------------------------------------|
+| `base64`        | binary | [RFC 4648 S4](https://www.rfc-editor.org/rfc/rfc4648#section-4) |
+| `base32`        | binary | [RFC 4648 S6](https://www.rfc-editor.org/rfc/rfc4648#section-6) |
+| `hex`           | binary | [RFC 4648 S8](https://www.rfc-editor.org/rfc/rfc4648#section-8) |
+| `ascii`         | text   | [RFC 20](https://www.rfc-editor.org/rfc/rfc20)                  |
+| `utf8`(default) | text   | [RFC 3629](https://www.rfc-editor.org/rfc/rfc3629)              |
+| `escape`        | custom | [Escaped Encoding](#escaped-encoding)                           |
 
 `utf8` is the only required encoding for implementations.
 
