@@ -4,6 +4,7 @@ An hra file contains directory information, file contents, and meta-data.
 It is meant to be similar to TAR files but with the file meta-data human readable.
 
 My motivation for designing this is to have:
+
 - a text editable archive
 - understandable diffs when using version control
 - have comments explaining parts of the file contents
@@ -18,27 +19,27 @@ Human Readable
 Archive
 0.1
 meta= comment# redefine~ escape\ assignment= continuation\ opener" closer" encoding$ format@ trailing_ standard=hfs+
-# The first two lines are more expressive than they seem;
-# they define the type of whitespace character and newline string used in the rest of the file.
+# The first two lines are more expressive than they seem; they define the type of 
+# whitespace character and newline string used in the rest of the file.
 # The third line holds the file format version.
-# The fourth line defines the:
-# - optional meta operator is assigned to `=`
-# - optional comment operator is assigned to `#`
-# - optional redefine operator is assigned to `~`
-# - optional escape operator is assigned to `\`
-# - optional attribute assignment operator assigned to `=`
-# - optional line continuation operator assigned to `\`
-# - optional opener operator for contiguous strings is assigned to `"`
-# - doubly optional closer of contiguous strings is assigned to `"`
-# - optional file encoding operator is assigned to `$`
-# - optional file format operator is assigned to `@`
-# - optional file trailing operator is assigned to `_`
-# - optional attribute standard of `hfs+` enabled
+# The fourth line defines the optional operator symbols with the:
+# - `meta` as `=`
+# - `comment` as `#`
+# - `redefine` as `~`
+# - `escape` as `\`
+# - attribute `assignment` as `=`
+# - line `continuation` operator as `\`
+# - `opener` for contiguous strings as `"`
+# - `closer` for contiguous strings as `"`
+# - file `encoding` as `$`
+# - file `format` as `@`
+# - file `trailing` newline count as `_`
+# - attribute `standard=` of `hfs+` enabled
 
 # Explicitly define permissions for a directory
 = / perm=rwxr-xr-x user=root group=wheel
 
-# A simple text file with explicit attributes
+# A simple text file with no attributes
 # The attributes are assumed from the enclosing directory
 = /ABC.txt
 ABCDEFGHIJKLM
@@ -54,7 +55,8 @@ nopqrstuvwxyz
 
 # An executable file
 = "/texts/Shakespere/Player and the Pipe" perm=rwxrwxr-x user=sue group=sue
-# This is a comment. The below escape character escapes the comment operator so it is included in the file data.
+# This is a comment. The below escape character escapes the comment operator so 
+# it is included in the file data.
 \#!/bin/bash
 RED='\033[0;31m'; GREEN='\033[0;32m'; BLUE='\033[0;34m'; NC='\033[0m'
 play_note() { echo -e "${BLUE} Playing note: $1 ${NC}"; sleep 0.5; }
@@ -78,13 +80,16 @@ while true; do
     esac
 done
 
-# A file with spaces in the path.
-# The attributes for the `text` directory are assumed from its ancestors' since it is not explicitly stated.
-# If there are no ancestor directories to reference, the attributes are assumed from its descendants'.
+# A file with spaces in the path. The attributes for the `text` directory are 
+# assumed from its ancestors' since it is not explicitly stated. If there are no 
+# ancestor directories to reference, the attributes are assumed from its descendants'.
 = "/texts/Psalm 13 KJV.txt" perm=rw-r--r-- user=bob group=bob
-13 How long wilt thou forget me, O Lord? for ever? how long wilt thou hide thy face from me?
+13 How long wilt thou forget me, O Lord? for ever?
+   how long wilt thou hide thy face from me?
 
-2 How long shall I take counsel in my soul, having sorrow in my heart daily? how long shall mine enemy be exalted over me?
+2 How long shall I take counsel in my soul,
+  having sorrow in my heart daily?
+  how long shall mine enemy be exalted over me?
 
 # Symlink
 = /link.txt target=/abc.txt perm=rwxrwxrwx user=root group=wheel
@@ -130,15 +135,16 @@ void test() {}
 MIT License...
 
 ~ meta@ comment; redefine
-; This is a comment. The above redefines the meta and comment operators characters to be `@` and `;`
-; It also undefines the `redefine` operator which can no longer be used.
-; The comment operator can also be undefined in the same way.
+; This is a comment. The above redefines the meta and comment operators characters
+; to be `@` and `;` it also undefines the `redefine` operator which can no longer
+; be used. The comment operator can also be undefined in the same way.
 
 @ /files/and/directories/are/now/defined/with/the/@/prefix.txt
 
-; The below directory definition shows how attributes can be placed on following lines using line ending back slash for readability.
-; The leading spaces are optional.
-; The meta definition ends when the last line does not have an ending back slash.
+; The below directory definition shows how attributes can be placed on 
+; following lines using line ending back slash for readability. The leading 
+; spaces are optional. The meta definition ends when the last line does not
+; have an ending back slash.
 @ /multiple/line/ \
     perm=rwxrwxrwx \
     atime=2024-11-04T10:47:44Z
@@ -153,11 +159,14 @@ The header is four lines and defines how to interpret the rest of the file.
 #### First and Second Line
 
 The file must start with the string `Human`. Then:
+
 1. One character to be used as the space character for the rest of the file
     - This documentation refers to this character as **space**
-    - Typically, it is the *space* `0x20` or *tab* `0x09` character. Tab may be a good choice if your paths contain many `0x20` *spaces*.
+    - Typically, it is the *space* `0x20` or *tab* `0x09` character.
+      Tab may be a good choice if your paths contain many `0x20` *spaces*.
 1. The string `Readable`
-1. The character string after `Readable` and before `Archive` defines the newline string for the rest of the document
+1. The character string after `Readable` and before `Archive` defines
+   the newline string for the rest of the document
 1. The string `Archive`
 
 #### Third (Version) Line
@@ -165,6 +174,7 @@ The file must start with the string `Human`. Then:
 The third line holds the hra file format version (e.g. `0.1`).
 
 The line contains:
+
 1. the major version digits (version numbers use base 10 digits)
 1. a `.` separator
 1. the minor version digits
@@ -186,6 +196,7 @@ separation symbol.
 All operators are optional.
 
 Operator specifiers:
+
 - `meta`: marks a line that defines a new file or directory.
 - `comment`: marks a comment line.
 - `redefine`: marks a line of operator redefinitions.
@@ -217,6 +228,7 @@ which allows the operator be defined later by a redefinition.
 An operator that is not given at all cannot be used or redefined.
 
 To define the operators:
+
 1. The operator name
 1. No separating spaces
 1. The operator string. It may not contain spaces.
@@ -225,14 +237,18 @@ To define the operators:
     1. More operator assignments as described in the steps above.
 
 For example, `meta= comment// escape123` defines the:
+
 - Meta operator to be `=`
 - Comment operator to be `//`
 - Escape operator to be `123`
 - other operators are not indicated and thus unusable
 
 Parser Capability Requirements:
-- All operators that will be used anywhere in the file MUST be indicated in this line for parser capability checks
-- Any attempt to use or redefine an operator that was not at least indicated in this line MUST result in a parse error
+
+- All operators that will be used anywhere in the file
+  MUST be indicated in this line for parser capability checks
+- Any attempt to use or redefine an operator that was not at
+  least indicated in this line MUST result in a parse error
 
 ##### File system Attributes Specifier
 
@@ -249,33 +265,43 @@ The meta line defines a path for a file or directory and its attributes.
 The meta operator is defined with the `meta` assignment.
 
 The definition at a minimum requires the following in order on the same line:
+
 1. The meta operator
 1. An optional directory context, which contains no space
 1. A single space
 1. A POSIX path, optionally bracketed
-    - If referencing an already defined directory context, the path must not begin with a forward slash
+    - If referencing an already defined directory context,
+      the path must not begin with a forward slash
     - If not bracketed, spaces may not be used
     - Path must not contain `.` or `..` path components
     - Path must not contain consecutive forward slashes (`//`)
 
-If the POSIX path ends with trailing single forward slash, a directory is specified and not a file.
+If the POSIX path ends with trailing single forward slash,
+a directory is specified and not a file.
 
-If the `encoding` operator is defined, zero or more encodings can be specified after the path:
+If the `encoding` operator is defined,
+zero or more encodings can be specified after the path:
+
 1. A single space
 1. The encoding operators
 1. The encoding name, optionally bracketed
-1. Optionally, steps 1-2 can be repeated for additional encodings which are applied left to right
+1. Optionally, steps 1-2 can be repeated for additional encodings which are 
+   applied left to right
 
-If the `format` operator is defined, zero or more format specifications can be specified after any encodings:
+If the `format` operator is defined,
+zero or more format specifications can be specified after any encodings:
+
 1. A single space
 1. The format operator
 1. The format specification name, optionally bracketed
 
-Optionally (there are no required attributes), attributes can be associated with the definition with:
+Optionally (there are no required attributes),
+attributes can be associated with the definition with:
+
 1. At least one leading space
 1. Optionally, to allow multi-line attribute assignments the following can be included:
-    1. The line continuation operator
-    1. Zero or more spaces
+    - The line continuation operator
+    - Zero or more spaces
 1. The attribute name string, optionally bracketed
 1. The attribute assignment operator
 1. The attribute value string, optionally bracketed
@@ -286,19 +312,17 @@ Optionally (there are no required attributes), attributes can be associated with
 The file data needs to be preceded by the file meta line.
 
 The lines following the file meta line can be data lines.
-Data lines can be intermixed with lines that begin with comments and redefinitions that should not be included in the data.
+Data lines can be intermixed with lines that begin with comments and
+redefinitions that should not be included in the data.
 
-To have the
-- meta
-- comment
-- redefine
-- continuation
-- trailing
-operators at the beginning of a data line, the escape operator must precede the operator to allow them to be included in data.
+To have the meta, comment, redefine, continuation, trailing operators at the 
+beginning of a data line, the escape operator must precede the operator to 
+allow them to be included in data.
 
 File data ends at the last non-empty data line.
 
 The data lines following a file meta line are parsed according to these rules:
+
 1. Each line must contain:
    - Zero or more characters that are not newline characters
    - A newline character sequence as defined in the header
@@ -308,7 +332,9 @@ The data lines following a file meta line are parsed according to these rules:
    - The redefine operator (if defined)
    - The trailing operator (if defined)
    Then the escape operator (if defined) must precede it to include it as data
-1. Empty lines are preserved as part of the data unless they appear after the last non-empty data line. If there are no non-empty data lines then no empty lines are preserved.
+1. Empty lines are preserved as part of the data
+   unless they appear after the last non-empty data line.
+   If there are no non-empty data lines then no empty lines are preserved.
 1. Data collection ends at either:
    - The next meta line (if defined)
    - A trailing operator line (if defined)
@@ -316,7 +342,8 @@ The data lines following a file meta line are parsed according to these rules:
 
 #### Comments
 
-Comments allow for information about the archive to be conveyed to the reader without affecting the data described in the archive.
+Comments allow for information about the archive to be conveyed to the reader 
+without affecting the data described in the archive.
 
 The comment operator is defined with the `comment` assignment and is optional.
 If undefined, comments cannot be used.
@@ -324,12 +351,15 @@ If undefined, comments cannot be used.
 Comments can only be started at the beginning of the line and continue to the end of the line.
 The comment operator must begin the line.
 
-When using line continuation, comment lines are allowed between the continued lines and are ignored when assembling the logical line. For example:
+When using line continuation, comment lines are allowed between the continued 
+lines and are ignored when assembling the logical line. For example:
 
 Comments can appear intermixed in data lines.
-See escaping in the [Data Lines](#data-lines) section to include lines beginning with the comment operator string in the file data.
+See escaping in the [Data Lines](#data-lines) section to include lines 
+beginning with the comment operator string in the file data.
 
 The definition requires the following in order on the same line:
+
 1. The comment operator at the beginning of the line
 1. Zero or more characters
 1. A newline character
@@ -369,12 +399,15 @@ If undefined, redefinitions cannot be used.
 Redefinitions are indicated by a line starting with the redefine operator.
 There can be multiple redefinitions in the same line.
 
-Beyond redefining, operators can also be undefined, including `redefine` by not providing an assignment string.
+Beyond redefining, operators can also be undefined, including `redefine` by not 
+providing an assignment string.
 
 Redefinitions can appear intermixed in data lines.
-See escaping in the [Data Lines](#data-lines) section to include lines beginning with the redefine operator string in the file data.
+See escaping in the [Data Lines](#data-lines) section to include lines 
+beginning with the redefine operator string in the file data.
 
 The redefinition line requires the following in order:
+
 1. The redefinition operator at the start of the line
 1. Zero or more redefinitions, each consisting of:
    a. A single space
@@ -419,6 +452,7 @@ See escaping in the [Data Lines](#data-lines) section to include lines
 beginning with the trailing operator string in the file data.
 
 Default Values:
+
 - Text files (determined by content and/or decoders): 1 trailing newline
 - Binary files (determined by encoders): 0 trailing newlines
 - The default can be overridden by explicit trailing operator
@@ -495,6 +529,7 @@ application/x.human-readable-archive
 ```
 
 The MIME type follows these conventions:
+
 1. Uses the `application` top-level type as it represents a specific file format
 1. Uses the `x.` prefix to denote it is not (yet) registered with IANA
 1. Uses lowercase hyphenated name following common MIME type naming practices
@@ -511,11 +546,13 @@ If the `closer` operator is undefined, the `opener` operator also defines the
 `closer` operator if it is defined
 
 Bracketing is particularly useful for:
+
 - Paths containing spaces
 - Paths containing special characters that might otherwise require escaping
 - Paths containing the operator that could be misinterpreted if unbracketed.
 
 The syntax for a bracketed string:
+
 1. The opener operator
 1. Zero or more of the following:
   - the escape operator followed by the closer operator
@@ -635,6 +672,7 @@ use case.
 ### Creating Nested Contexts
 
 Contexts can be created relative to other contexts by combining modifiers:
+
 - First modifier references the existing context
 - Second modifier creates the new context
 - Both modifiers can be any valid characters
@@ -726,10 +764,12 @@ KLUv/QRYWQAAaGVsbG8Ed29ybGQCAXf6qXgA
 ### Escaped Encoding
 
 Escaped encoding is a customized UTF-8 encoding for this archive that allows for:
+
 - common control characters to be represented with printable characters
 - all characters to be specified with an hex value
 
-The backslash `\` is known as the escape character, and when combined with another character it forms an escape sequence.
+The backslash `\` is known as the escape character, and when combined with 
+another character it forms an escape sequence.
 
 The escaped characters will be translated to their actual values. The supported escapes are:
 
@@ -765,13 +805,14 @@ stored and extracted as UTF-8 with the original line endings preserved;
 text formatting specifications cannot be used since the operator is not defined.
 
 Each format specification consists of:
+
 1. A single space after the path and any encodings (or previous format specifications)
 1. The format operator
 1. The specification name, optionally bracketed
 
 Text Encodings
 
-| Encoding  | Encoding   | Endian |
+| Name      | Encoding   | Endian |
 |-----------|------------|--------|
 | `utf8`    | UTF-8      |        |
 | `utf16le` | UTF-16     | little |
@@ -817,7 +858,8 @@ Plain UTF-8 text
 
 Binary files stored with encodings like base64.
 
-They do not use a format specifications, but to prevent inheriting text format specifications, an empty format specification can be used. For example:
+They do not use a format specifications, but to prevent inheriting text format 
+specifications, an empty format specification can be used. For example:
 ```hra
 # Set defaults for directory
 = / @utf16le @crlf
@@ -830,10 +872,12 @@ SGVsbG8gV29ybGQ=
 
 ## Attribute Standards
 
-The fourth header line can optionally include `standard=` to specify the attribute standard being used.
-Attributes not included in the standards are not in error and are allowed.
+The fourth header line can optionally include `standard=` to specify the 
+attribute standard being used. Attributes not included in the standards are not 
+in error and are allowed.
 
 No implementation is required to support any standard, but implementations may:
+
 - Ignore unsupported attribute standards
 - Provide best-effort attribute mapping
 - Warn about unsupported or missing standards
@@ -845,6 +889,7 @@ No implementation is required to support any standard, but implementations may:
 Values are formatted in RFC 3339 with required timezone
 
 Attributes
+
 - `created`: Creation timestamp
 - `modified`: Content modification timestamp
 - `accessed`: Last access timestamp
@@ -860,6 +905,7 @@ Example
 Core POSIX attributes that any POSIX-compliant file system must support.
 
 Attributes:
+
 - `posix_owner`: POSIX username
 - `posix_group`: POSIX group name
 - `posix_mode`: POSIX-style permission string (e.g. `rwxr-xr-x`)
@@ -878,6 +924,7 @@ Example:
 Unix features.
 
 Attributes:
+
 - `susv4_xattr`: Extended attributes (`name=value` pairs)
 - `susv4_caps`: POSIX capabilities text format
 
@@ -891,6 +938,7 @@ Example:
 HFS+ specific features.
 
 Attributes:
+
 - `hfs_flags`: HFS-specific file flags (hex)
 - `hfs_xattr`: HFS-specific extended attributes
 - `hfs_rsrc`: Resource fork data (encoded)
@@ -909,6 +957,7 @@ standard=hfs+
 #### NTFS 3.1 (`standard=ntfs3.1`)
 
 Attributes
+
 - ntfs_owner: Windows account name/SID
 - ntfs_attrs: Windows attributes string (e.g. RHSA)
 - ntfs_acl: Windows SDDL format
@@ -929,6 +978,7 @@ Example:
 #### FAT32 (`standard=fat32`)
 
 Attributes
+
 - `fat_name`: 8.3 filename (short name)
 - `fat_attrs`: DOS attribute flags (string containing any of):
   - `R`: Read-only
@@ -957,6 +1007,7 @@ standard=time,fat32
 ```
 
 Implementation Notes
+
 1. FAT32 Specific Considerations:
   - Time resolution is limited (2-second for modify time, date-only for access)
   - Case preservation depends on file system implementation
@@ -986,6 +1037,7 @@ standard=posix,hfs+,ntfs3.1
 #### ext4 (`standard=ext4`)
 
 Attributes
+
 - `ext4_flags` File and Directory Flags specified with a comma separated list of:
   - `sync`: Synchronous updates
   - `immutable`: Cannot be modified
@@ -1020,7 +1072,8 @@ Example:
 #### UFS2/FFS (`standard=ufs2`)
 
 Attributes
--`ufs_flags` File Flags (`ufs_flags` as hex or comma-separated list):
+
+- `ufs_flags` File Flags (`ufs_flags` as hex or comma-separated list):
   - `arch`: Archive needed
   - `nodump`: Do not dump
   - `opaque`: Directory is opaque for union mounts
@@ -1048,6 +1101,7 @@ standard=ufs2
 #### CBM DOS (`standard=cbmdos`)
 
 File Types (`cbm_type`):
+
 - `DEL`: Deleted (scratched)
 - `SEQ`: Sequential data file
 - `PRG`: Program file
@@ -1055,6 +1109,7 @@ File Types (`cbm_type`):
 - `REL`: Relative file (random access)
 
 File Attributes:
+
 - `cbm_name`: Original PETSCII filename (16 chars max)
 - `cbm_record`: Record length for REL files (1-254 bytes)
 - `cbm_locked`: File locked flag (true/false)
@@ -1084,22 +1139,20 @@ standard=time,cbmdos,fat32
 ```
 
 Implementation Notes
+
 1. File Type Handling:
    - `cbm_type` affects how data should be loaded/used
    - Programs (PRG) start with load address
    - REL files need record length for structure
    - SEQ files are straight data streams
-
 1. Character Set Considerations:
    - PETSCII stored in `cbm_name` needs encoding preservation
    - Path names use normal file system encoding
    - Implementation must handle PETSCII-UTF8 conversion
-
 1. Mapping Recommendations:
    - Use standard read-only flags instead of `cbm_locked`
    - Derive sizes from actual file content
    - Ignore physical layout attributes
-
 1. Format Preservation:
    - Store file type for proper handling
    - Preserve PETSCII names for authenticity
@@ -1108,6 +1161,7 @@ Implementation Notes
 #### Atari DOS (`standard=ataridosii`)
 
 Attributes:
+
 - `atari_type` File Type as hex or short name:
   - `00` or `non`: Normal (no special load address)
   - `01` or `bas`: BASIC program
@@ -1161,6 +1215,7 @@ standard=time,ataridosii,fat32
 ```
 
 Implementation Notes
+
 1. Type Handling:
    - File type determines required attributes
    - Binary files need load address
@@ -1181,8 +1236,10 @@ Implementation Notes
 
 ### Future Standard Considerations
 
-The following file system standards warrant future definition due to their historical significance or modern relevance.
-Each would require careful analysis to identify preservation-worthy attributes while excluding file system-internal details.
+The following file system standards warrant future definition due to their 
+historical significance or modern relevance. Each would require careful 
+analysis to identify preservation-worthy attributes while excluding file 
+system-internal details.
 
 #### Modern Systems
 
@@ -1192,53 +1249,65 @@ Implementation details reserved for future specification.
 
 ##### Btrfs (`standard=btrfs`)
 Linux copy-on-write file system with:
+
 - Subvolume support
 - Advanced RAID features
 - Snapshot capabilities
 - Compression options
 - Checksumming
+
 Implementation details reserved for future specification.
 
 ##### APFS (`standard=apfs`)
 Apple's modern file system with:
+
 - Container and volume concepts
 - Encryption integration
 - Snapshot support
 - Space sharing
 - Clone files
+
 Implementation details reserved for future specification.
 
 ##### ReFS (`standard=refs`)
 Microsoft's Resilient File System with:
+
 - Integrity streams
 - Block cloning
 - Data deduplication
 - Storage tiering
+
 Implementation details reserved for future specification.
 
 ##### XFS (`standard=xfs`)
 High-performance file system with:
+
 - Real-time device support
 - Guaranteed rate I/O
 - Project quota system
 - Rich attribute system
+
 Implementation details reserved for future specification.
 
 ##### Object Storage (`standard=object`)
 Modern cloud storage paradigm with:
+
 - Rich metadata support
 - Custom attributes
 - Storage classes
 - Retention policies
 - Legal holds
+
 Implementation details reserved for future specification.
 
 ##### GlusterFS (`standard=glusterfs`)
 Distributed file system with:
+
 - Volume types
 - Replica configurations
 - Geographic replication
 - Custom extended attributes
+
 Implementation details reserved for future specification.
 
 #### Historical Systems
@@ -1298,6 +1367,7 @@ When implementing support for any file system standard:
    - Enable attribute translation
 
 Each standard's specification should emphasize attributes that:
+
 - Affect file content interpretation
 - Preserve system-specific metadata
 - Enable authentic reproduction
@@ -1314,10 +1384,14 @@ Example
 checksum=sha256=8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92
 ```
 
-Attribute Grammar
-```ebnf
-checksum-attribute = [opener] "checksum" [closer] assignment [opener] [checksum-type] [closer] assignment [opener] checksum [closer]
-checksum = {"0".."9" | "a".."f"}
+Pseudo Attribute Grammar:
+
+```text
+checksum-attribute = [opener] "checksum" [closer]
+                     assignment [opener] checksum-type [closer]
+                     assignment [opener] checksum-value [closer]
+checksum-type      = "sha256"          # or any other supported algorithm name
+checksum-value     = 1*("0".."9" | "a".."f")
 ```
 
 ## Duplicate Paths
@@ -1326,6 +1400,7 @@ The HRA format specification requires path uniqueness.
 Path uniqueness should be verified during a post-parse integrity check.
 
 When duplicate paths are detected during validation:
+
 1. The validator should report:
   - The duplicate path
   - The line numbers of all occurrences
@@ -1341,16 +1416,21 @@ Each preprocessor listed in the file must remove its specific marker for the fil
 If any markers remain, the HRA parser rejects the file as incompletely processed.
 
 This provides two key benefits:
-1. Guaranteed preprocessing completion - unprocessed files are invalid
-1. Enforced preprocessing order - markers must be removed in sequence since earlier preprocessors will fail if they find markers that should come after them
 
-The verification is achieved by embedding markers before the header that preprocessors must remove. Each marker:
+1. Guaranteed preprocessing completion - unprocessed files are invalid
+1. Enforced preprocessing order - markers must be removed in sequence since 
+   earlier preprocessors will fail if they find markers that should come after them
+
+The verification is achieved by embedding markers before the header that 
+preprocessors must remove. Each marker:
+
 - Has a unique random suffix to prevent collisions
 - Names its required preprocessor
 - Must be removed by its preprocessor for the file to be valid
 - Must appear before the "Human" string that starts the header
 
 Each preprocessor needs to:
+
 1. Verify no markers that should come after it are present
 1. Find and remove its specific marker
 1. Leave all subsequent preprocessor markers unchanged
@@ -1360,21 +1440,17 @@ Each preprocessor needs to:
 1. **Error Handling**
    - Preprocessors should verify that no markers that should come after them exist
    - Should fail if incorrect order detected or own marker not found
-
 1. **Marker Uniqueness**
    - Use sufficiently random strings (e.g. 8+ hex chars)
    - Include preprocessor name to avoid confusion
    - Consider including version info if relevant
-
 1. **Line Preservation**
    - Most preprocessors should preserve line numbers
    - Important for error reporting
    - Some may need wrapper scripts to ensure this
-
 1. **Header Validation**
    - By placing markers before the "Human" string, any unprocessed markers will prevent the file from being recognized as a valid HRA file
    - This provides immediate validation failure rather than requiring a full file parse
-
 1. **Processing Order**
    - Order is enforced simply by the sequence of marker lines
    - Each preprocessor must verify no markers that should come after it are present
@@ -1409,7 +1485,7 @@ def process_template(infile, outfile):
                 out.write(process_line(line))
 ```
 
-1. **After template processing**
+2. **After template processing**
 ```hra
 REQUIRES_CPP_PREPROCESSING_w51t8x26
 REQUIRES_SED_PREPROCESSING_x394nv84
@@ -1438,7 +1514,7 @@ run_if_first() {
 run_if_first "REQUIRES_CPP_PREPROCESSING_w51t8x26" cpp -DREQUIRES_CPP_PREPROCESSING_w51t8x26 input.hra output.hra
 ```
 
-1. **After cpp processing**
+3. **After cpp processing**
 ```hra
 REQUIRES_SED_PREPROCESSING_x394nv84
 Human Readable
@@ -1453,7 +1529,7 @@ marker="REQUIRES_SED_PREPROCESSING_x394nv84"
 sed "1{/^$marker\$/!q1};/$marker/d" input.hra > output.hra
 ```
 
-1. **After sed processing (final state)**
+4. **After sed processing (final state)**
 ```hra
 Human Readable
 Archive
@@ -1466,6 +1542,7 @@ meta= comment# redefine~ escape/ assignment= continuation\ opener" closer"
 Only YOU can prevent archive vulnerabilities!
 
 Key security considerations:
+
 1. Always validate paths for directory traversal attempts
 1. Verify file permissions before extraction
 1. Check for symlink attacks
@@ -1485,16 +1562,15 @@ Key security considerations:
 Sparse files, which contain sequences of zero bytes that aren't physically stored on disk, present unique challenges for archival. This proposal outlines a standard for preserving sparse file information and efficient storage.
 
 Implementation Notes:
+
 1. Extraction Behavior:
    - Implementations should create sparse files when supported by the target file system
    - On file systems without sparse file support, zero regions must be fully written
    - Block size alignment should be preserved where possible
-
 1. Storage Considerations:
    - Only non-zero regions need to be stored in the archive
    - The sparse map provides reconstruction information
    - Tools should verify sparse_map entries align with sparse_blocks
-
 1. Validation Requirements:
    - All offsets and lengths must be multiples of sparse_blocks
    - sparse_map regions must not overlap
@@ -1517,11 +1593,13 @@ This proposal defines standard behavior for handling case sensitivity in file an
 ## Background
 
 File systems differ in their handling of case sensitivity:
+
 - Case-sensitive: Treats `file.txt` and `FILE.txt` as distinct files (e.g., Linux ext4)
 - Case-insensitive: Treats `file.txt` and `FILE.txt` as the same file (e.g., Windows NTFS)
 - Case-preserving: Maintains case in filenames but treats different cases as same file
 
 This variance creates challenges when:
+
 1. Creating archives on one system type for use on another
 1. Validating archive integrity across platforms
 1. Extracting archives to different file system types
@@ -1539,6 +1617,7 @@ normalized_path = unicode_normalize(remove_duplicate_separators(absolute_path))
 ```
 
 Where:
+
 - `unicode_normalize`: Applies Unicode NFKC normalization
 - `remove_duplicate_separators`: Replaces multiple '/' with single '/'
 - `absolute_path`: Full path starting with '/'
@@ -1556,6 +1635,7 @@ case_folded_path = unicode_case_fold(normalized_path)
 ##### 2.1 Strict Validation
 
 Implementations MUST:
+
 1. Detect paths that differ only by case
 1. Identify the target system's case sensitivity
 1. Report conflicts during validation phase
@@ -1568,12 +1648,10 @@ Implementations MUST support these validation modes:
    - Reject archives with case conflicts
    - Return error code `ECASE_CONFLICT`
    - List all conflicting paths
-
 1. **Warning Mode**
    - Allow case conflicts
    - Log detailed warnings
    - Continue processing
-
 1. **Auto-resolve Mode**
    - Automatically rename conflicting files
    - Document changes in metadata
@@ -1591,7 +1669,6 @@ When operating in Auto-resolve Mode, implementations MUST support these strategi
    FILE.txt  file_1.txt
    File.txt  file_2.txt
    ```
-
 1. **Preserve Strategy**
    - Create platform-specific escape sequences
    - Document in metadata
@@ -1600,7 +1677,6 @@ When operating in Auto-resolve Mode, implementations MUST support these strategi
    FILE.txt   file{UPPER}.txt
    File.txt   file{Title}.txt
    ```
-
 1. **Last-Wins Strategy**
    - Keep only the last occurrence
    - Log skipped entries
@@ -1622,6 +1698,7 @@ timestamp=2024-11-14T12:00:00Z
 ##### 4.1 Required Capabilities
 
 Implementations MUST:
+
 1. Support all validation modes
 1. Support all resolution strategies
 1. Provide configuration options
@@ -1687,6 +1764,7 @@ resolution_strategy=suffix
 ## Backwards Compatibility
 
 This proposal maintains backwards compatibility:
+
 1. Existing archives remain valid
 1. New behavior only triggers on case conflicts
 1. Default strict mode preserves current expectations
@@ -1695,6 +1773,7 @@ This proposal maintains backwards compatibility:
 ## Security Considerations
 
 Implementations MUST:
+
 1. Prevent path traversal via case variants
 1. Validate all generated filenames
 1. Limit automatic rename iterations
@@ -1726,6 +1805,7 @@ Add timezone configuration support to the HRA format to provide timezone informa
 
 ## Motivation
 Timezone information is fundamental to timestamp representation. Including it in the archive configuration allows:
+
 1. Simplified timestamp representation in attributes by making the timezone implicit
 1. Clear documentation of the temporal context for archive content
 1. Single source of truth for timezone interpretation
@@ -1740,6 +1820,7 @@ Add optional `timezone=` to the archive configuration line (line 4). The value m
 timezone={+|-}HH:MM|Z
 ```
 Where:
+
 - `{+|-}`: Mandatory plus or minus sign (except for Z)
 - `HH`: Hours (00-23)
 - `MM`: Minutes (00-59)
@@ -1775,13 +1856,14 @@ With timezone defined in the archive header, attribute timestamps may be specifi
 modified=2024-01-15T14:30:00-05:00
 ```
 
-1. Implicit timezone format (new option):
+2. Implicit timezone format (new option):
 ```hra
 modified=2024-01-15T14:30:00
 ```
 Which inherits timezone from archive configuration.
 
 ### Behavior
+
 1. Timestamps with explicit timezone information use their specified timezone
 1. Timestamps without timezone information use the archive's configured timezone
 1. If no timezone is configured in the archive:
@@ -1789,29 +1871,32 @@ Which inherits timezone from archive configuration.
    - Implementations MUST require explicit timezone in all timestamps
 
 ### Validation
+
 1. The timezone value MUST match the RFC 3339 timezone offset format:
    - `Z` or
    - `+` or `-` followed by HH:MM format where HH is a valid hour (00-23) and MM is minutes (00-59)
 1. Invalid timezone values MUST cause validation failure
 
 ### Migration
+
 1. Existing archives without timezone configuration implicitly default to UTC
 1. Archive processors MUST require explicit timezone in timestamps when processing archives without timezone configuration
 
 ## Rationale
+
 1. RFC 3339 timezone offset format chosen because:
    - Matches timestamp format already used in the specification
    - Universally supported by RFC 3339 implementations
    - No external dependencies like IANA timezone database
    - Human readable
    - Compact representation
-
 1. UTC default chosen because:
    - Most widely used timezone for data interchange
    - Zero offset simplifies implementation
    - Matches common practice
 
 ## Implementation Notes
+
 1. Implementations MUST validate timezone format
 1. Implementations MUST validate all timestamps conform to either format
 1. Implementations SHOULD optimize timestamp storage when using implicit format
@@ -1829,11 +1914,13 @@ meta= comment# timezone=+09:00
 ```
 
 ## Discussion Points
+
 1. Should we allow timezone changes within an archive via redefinition?
 1. Should we require all timestamps in an archive to use the same format?
 1. Should we add format validation flags for consistency enforcement?
 
 ## Alternatives Considered
+
 1. IANA timezone names
    - Rejected due to unnecessary dependency
 1. Requiring all timestamps use archive timezone
@@ -1842,6 +1929,7 @@ meta= comment# timezone=+09:00
    - Rejected for complexity vs benefit
 
 ## Future Considerations
+
 1. Timezone-specific metadata storage
 1. Format validation flags
 1. Redefinition rules
@@ -1869,6 +1957,7 @@ While the HRA format itself does not support internal compression to maintain hu
 Standard compression extensions follow the pattern `.hra.{compression}`
 
 #### Primary Formats (Widely Supported)
+
 - `.hra.gz`  - gzip (GNU Zip)
 - `.hra.bz2` - bzip2 compression
 - `.hra.xz`  - xz (LZMA2)
@@ -1876,6 +1965,7 @@ Standard compression extensions follow the pattern `.hra.{compression}`
 - `.hra.br`  - Brotli compression
 
 #### Additional Formats
+
 - `.hra.Z`    - compress (traditional Unix)
 - `.hra.lz`   - lzip
 - `.hra.lz4`  - LZ4
@@ -1891,12 +1981,14 @@ Standard compression extensions follow the pattern `.hra.{compression}`
 Standard compression extensions follow the pattern `.hra{compression}`
 
 #### Primary Formats
+
 - `.hraz`   - ZIP (standard Windows zip)
 - `.hra7z`  - 7-Zip
 - `.hrary`  - RAR (proprietary)
 - `.hracab` - Microsoft Cabinet
 
 #### Additional Formats
+
 - `.hraarj` - ARJ
 - `.hraarc` - ARC
 - `.hralha` - LHA/LZH
@@ -1910,6 +2002,7 @@ Standard compression extensions follow the pattern `.hra{compression}`
 Standard compression extensions follow the pattern `.HR{compression}` (uppercase by convention)
 
 #### Primary Formats
+
 - `.HRZ` - PKZIP (DOS standard zip)
 - `.HRA` - ARC (earliest DOS archiver)
 - `.HRL` - LHA/LHARC (popular in DOS/Japan)
@@ -1921,6 +2014,7 @@ Standard compression extensions follow the pattern `.HR{compression}` (uppercase
 - `.HR1` - `.HR9` - PAK series
 
 #### Legacy Formats
+
 - `.HRD` - DWC
 - `.HRH` - HAP
 - `.HRK` - KBoom
@@ -1935,6 +2029,7 @@ Standard compression extensions follow the pattern `.HR{compression}` (uppercase
 ## Format Detection
 
 ### Magic Numbers
+
 - 7-Zip: `37 7A BC AF 27 1C`
 - ACE: `2A 2A 41 43 45 2A 2A`
 - ARJ: `60 EA`
@@ -1953,11 +2048,13 @@ Standard compression extensions follow the pattern `.HR{compression}` (uppercase
 - Windows Imaging Format: `4D 53 57 49 4D 00 00 00`
 
 ### File Headers/Signatures
+
 - LHA/LZH: `-lh0-` to `-lh7-` header types
 - LZMA: `5D 00 00` (raw LZMA)
 - Zstandard: `28 B5 2F FD`
 
 ### Additional Format Identification
+
 - ARC: First byte typically 0x1A
 - BSA: Commonly found in Bethesda games
 - LZ4: Frame descriptor at start
@@ -1972,6 +2069,7 @@ Standard compression extensions follow the pattern `.HR{compression}` (uppercase
 
 ### Compression Detection
 Implementations MUST:
+
 1. Support reading uncompressed `.hra` files
 1. Detect compressed formats through both:
    - File extension matching
@@ -1980,12 +2078,14 @@ Implementations MUST:
 
 ### Compression Support
 Implementations SHOULD:
+
 1. Support reading at least the primary formats for their platform
 1. Document which compression formats are supported
 1. Provide configuration options for compression preferences
 1. Handle decompression transparently when supported
 
 Implementations MAY:
+
 1. Support writing compressed archives
 1. Support additional compression formats
 1. Provide compression level options
@@ -2022,6 +2122,7 @@ def detect_format(filename, header):
 ## Security Considerations
 
 Implementations MUST:
+
 1. Validate magic numbers before decompression
 1. Set reasonable decompression size limits
 1. Handle decompression errors gracefully
@@ -2042,6 +2143,7 @@ Implementations MUST:
 1. Platform-specific optimization recommendations
 
 # Link Standard (DRAFT PROPOSAL) (standard=link)
+
 Version: 0.1
 
 **NOTICE: This is an unreviewed ai generated draft proposal for standardizing file and directory linking attributes in the Human Readable Archive (HRA) format.**
@@ -2050,7 +2152,9 @@ Version: 0.1
 Define standard attributes for representing various types of file and directory links, including symbolic links, hard links, and mount points across different file systems.
 
 ## Motivation
+
 File systems support various linking mechanisms that are essential for:
+
 1. File organization and space efficiency
 1. System configuration and administration
 1. Cross-platform compatibility
@@ -2059,7 +2163,9 @@ File systems support various linking mechanisms that are essential for:
 ## Link Types and Attributes
 
 ### Symbolic Links (`symlink`)
+
 Attributes for symbolic (soft) links:
+
 - `symlink_target`: Path to the target file or directory
 - `symlink_relative`: Boolean indicating if the path is relative (true) or absolute (false)
 - `symlink_type`: Type of target ("file", "directory", "unknown")
@@ -2070,7 +2176,9 @@ Example:
 ```
 
 ### Hard Links (`hardlink`)
+
 Attributes for hard links:
+
 - `hardlink_target`: Path to the original file
 - `hardlink_inode`: Optional inode number for verification
 - `hardlink_count`: Optional link count for verification
@@ -2081,7 +2189,9 @@ Example:
 ```
 
 ### Mount Points (`mount`)
+
 Attributes for file system mount points:
+
 - `mount_type`: Mount type (e.g., "bind", "overlay", "union")
 - `mount_source`: Source path or device
 - `mount_options`: Mount options as comma-separated list
@@ -2093,7 +2203,9 @@ Example:
 ```
 
 ### Junction Points (`junction`)
+
 Attributes for Windows-style junction points:
+
 - `junction_target`: Target directory path
 - `junction_type`: Type of junction ("directory", "volume")
 
@@ -2103,7 +2215,9 @@ Example:
 ```
 
 ### Shortcuts (`shortcut`)
+
 Attributes for platform-specific shortcut files:
+
 - `shortcut_target`: Target path
 - `shortcut_args`: Optional command line arguments
 - `shortcut_desc`: Optional description
@@ -2122,7 +2236,9 @@ Example:
 ## Implementation Requirements
 
 ### Link Creation
+
 Implementations MUST:
+
 1. Validate link target existence (when possible)
 1. Verify link creation permissions
 1. Handle recursive links safely
@@ -2130,7 +2246,9 @@ Implementations MUST:
 1. Support platform-specific link types
 
 ### Link Resolution
+
 Implementations MUST:
+
 1. Resolve symbolic links safely
 1. Handle broken links gracefully
 1. Prevent link cycles
@@ -2138,7 +2256,9 @@ Implementations MUST:
 1. Maintain link chains when possible
 
 ### Security Considerations
+
 Implementations MUST:
+
 1. Validate all link targets
 1. Prevent path traversal attacks
 1. Respect file system permissions
@@ -2149,33 +2269,33 @@ Implementations MUST:
 ## Platform-Specific Behavior
 
 ### Unix-like Systems
+
 1. Symbolic Links:
    - Use native symlinks when available
    - Fall back to copy when symlinks not supported
    - Preserve relative/absolute path choice
-
 1. Hard Links:
    - Create only within same file system
    - Verify inode numbers when provided
    - Update link counts appropriately
 
 ### Windows Systems
+
 1. Symbolic Links:
    - Require appropriate privileges
    - Use native symlinks when available
    - Fall back to shortcuts when necessary
-
 1. Junction Points:
    - Directory-only target restriction
    - Local volume requirement
    - Administrator privileges check
 
 ### General Requirements
+
 1. Cross-platform Compatibility:
    - Document platform limitations
    - Provide fallback mechanisms
    - Preserve link metadata
-
 1. Error Handling:
    - Report unsupported link types
    - Handle permission issues gracefully
@@ -2184,27 +2304,26 @@ Implementations MUST:
 ## Validation Rules
 
 ### Link Target Validation
+
 1. Path Checks:
    - No traversal sequences
    - Normalized paths only
    - Valid characters only
-
 1. Type Checks:
    - Target type matches declaration
    - Valid file system type
    - Supported link type
-
 1. Permission Checks:
    - Link creation allowed
    - Target readable
    - Source writable
 
 ### Attribute Validation
+
 1. Required Attributes:
    - Link target must be specified
    - Link type must be valid
    - Mount points need source
-
 1. Optional Attributes:
    - Verify format when present
    - Ignore if unsupported
@@ -2270,12 +2389,14 @@ Implementations MUST:
 ## Migration Guidelines
 
 ### From Existing Archives
+
 1. Identify existing link patterns
 1. Convert to standardized attributes
 1. Validate converted links
 1. Document changes
 
 ### To Newer Versions
+
 1. Preserve backward compatibility
 1. Support attribute updates
 1. Provide conversion tools
@@ -2287,17 +2408,14 @@ Implementations MUST:
    - Access control lists
    - Extended metadata
    - Platform-specific flags
-
 1. New Link Types:
    - Network links
    - Cloud storage links
    - Virtual file system links
-
 1. Enhanced Security:
    - Link verification
    - Chain validation
    - Permission mapping
-
 1. Platform Support:
    - Additional systems
    - New link types
@@ -2310,3 +2428,64 @@ Implementations MUST:
 1. Linux mount namespace documentation
 1. File system linking best practices
 
+## Known Issues
+
+**NOTICE: These are AI-generated issues that requires review and validation before fixing.**
+
+### Core Specification Issues
+
+#### Comment placement
+
+Comments are only allowed at the start of a line, but many examples put a trailing `# ...` comment on meta, redefinition and trailing lines (Redefinitions, Trailing Newlines, Directory Context, Formatted Data and Timezone examples). Either allow trailing comments or move them to their own lines.
+
+#### Escaping
+
+- There is no way to write a data line that starts with a literal escape character, or a bracketed string that ends with one. Define escape followed by escape as one literal escape, and define what escape followed by anything else does (a parse error is probably best).
+- Escaped Encoding hardcodes `\` as its escape character, but the archive's escape operator is configurable.
+
+#### Operators and redefinitions
+
+- The redefinition steps still include an "operator assignment operator", but the header grammar and the examples have no separator (`meta@`, not `meta=@`).
+- The multi-character redefinition examples are ambiguous. `meta===` could parse several ways, and `escape\\\` ends in `\`, which is also the continuation operator.
+- The Operators section uses specifier and symbol, while the rest of the document uses name and string. Pick one set of terms.
+- The bracketing examples redefine `closer`, but the example header never indicates it, which breaks the rule that an operator must be indicated before it is redefined.
+
+#### Directory contexts
+
+- State how creating a context differs from using one. The "invalid" example `=^ /other.txt` contradicts the redefinition rule; requiring context paths to end in `/` would separate them.
+- The examples use `$`, `@` and `#` as modifiers, which collide with the encoding, format and comment operators. Also restrict "any character" (no space, no assignment operator, and so on).
+
+#### Inheritance, defaults and the header
+
+- "First encountered set" suggests all-or-nothing, but the Formatted Data examples merge per category. Default values for attributes are never defined, and the main example's fallback to descendants is circular for a single-pass parser.
+- The header rules say the file must start with `Human`, but Preprocessors puts markers before it. Say "after preprocessing".
+- `$ascii` and `$utf8` overlap with `@ascii` and `@utf8`. Decide which operator owns text encoding.
+
+#### Attributes and standards
+
+- The main example uses `perm`, `user`, `group`, `target` and `atime`, but the standards define `posix_mode`, `posix_owner`, `posix_group`, `symlink_target` and `accessed`. The header declares `standard=hfs+` but never uses it.
+- Many examples start with a bare `standard=...` line, which is only valid in the header. Several also use attributes from standards they do not declare (`modified` without `time`, `posix_*` without `posix`).
+- The Atari example uses `atari_type` values `binary`, `text` and `basic`, which are not in the table (`bin`, `txt`, `bas`).
+- The checksum section does not say what is covered: stored or extracted data, one file or the whole archive, and the expected length for each algorithm.
+
+#### Examples and wording
+
+- Windows drive paths are still used in the angle-bracket bracketing example, which is not POSIX.
+- "CST" in Duplicate Paths is undefined.
+
+### Draft Proposal Issues
+
+#### Sparse files and case sensitivity
+
+- Sparse Files uses `sparse_map`, `sparse_blocks` and `sparse_size` but never defines them.
+- Case Sensitivity: strict mode is the default and rejects archives with case conflicts, which contradicts "existing archives remain valid". The arrows are missing from the rename examples.
+
+#### Timezone and file extensions
+
+- Timezone allows timestamps without an offset, which contradicts the Time standard's required timezone and RFC 3339. Each proposal is labelled "Version: 0.1", which is easy to confuse with the format version.
+- File Extensions repeats the canonical extension already stated in the File Extension section. DOS-style `.HRA` (ARC) collides with `.hra`. Several DOS mappings (for example `.HRQ` and `.HRY`) look unverifiable, so check each one or cut them. Verify the Brotli magic number; as far as I know, Brotli has none.
+
+#### Link standard and future considerations
+
+- Link Standard: the overlay `mount_source` syntax is wrong, because `lowerdir` and `upperdir` are separate mount options, and `ro` contradicts a writable upper layer. The junction and shortcut examples still use Windows paths.
+- Future Standard Considerations is 13 placeholder stubs (optional to keep).
